@@ -6,4 +6,4 @@ django-stubs==6.1.2
 djlint==1.54.0
 mypy==2.4.1
 ruff==0.17.6
-types-Markdown==3.11.3.20261108
+types-Markdown==3.11.3.20261122
