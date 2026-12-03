@@ -67,3 +67,50 @@ class NavigationTests(TestCase):
         section = NavSection("Test", 5, (NavItem("core:projects", "Liste", "folder"),))
 
         self.assertEqual(section.items[0].url_name, "core:projects")
+
+
+class NarrowScreenTests(TestCase):
+    """Sous 640 px (`sm`), le menu laisse toute la largeur au contenu : un bouton
+    de l'en-tête l'ouvre par-dessus (#513). Le comportement (Échap, clic hors du
+    menu, focus) se vérifie dans le navigateur."""
+
+    def setUp(self):
+        self.html = self.client.get("/").content.decode()
+
+    def tag(self, pattern: str) -> str:
+        match = re.search(pattern, self.html)
+        assert match, pattern
+        return match.group()
+
+    def test_bouton_d_ouverture_dans_l_en_tete(self):
+        header = re.search(r"<header .*?</header>", self.html, re.S).group()
+        button = re.search(r'<button type="button" id="nav-open"[^>]*>', header)
+
+        self.assertIsNotNone(button)
+        button = button.group()
+        # Sans JavaScript il ne ferait rien : nav.js le montre.
+        self.assertIn(" hidden ", button)
+        self.assertIn("sm:hidden", button.split('class="')[1].split('"')[0].split())
+        self.assertIn('aria-controls="main-nav"', button)
+        self.assertIn('aria-expanded="false"', button)
+        self.assertIn('aria-label="Ouvrir le menu"', button)
+
+    def test_menu_en_panneau_seulement_avec_javascript(self):
+        classes = self.tag(r'<nav id="main-nav"[^>]*>').split('class="')[1]
+        classes = classes.split('"')[0].split()
+
+        self.assertIn("max-sm:data-drawer:fixed", classes)
+        self.assertIn("max-sm:data-drawer:not-data-open:hidden", classes)
+        # Sans le script (pas de data-drawer), le menu reste à sa place.
+        self.assertFalse(
+            [c for c in classes if c.startswith("max-sm:") and "data-drawer" not in c]
+        )
+
+    def test_contenu_dans_la_seconde_colonne(self):
+        """Le menu sorti du flux, le contenu ne glisse pas dans sa colonne."""
+        self.assertIn("col-start-2", self.tag(r'<main id="contenu"[^>]*>'))
+
+    def test_repli_en_icones_masque_sur_petit_ecran(self):
+        self.assertIn(
+            "max-sm:hidden", self.tag(r'<button type="button" id="nav-toggle"[^>]*>')
+        )
