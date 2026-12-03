@@ -27,7 +27,8 @@ from note_taking.rendering import IMAGE_MISSING_PATH
 from note_taking.services import (
     insert_note_in_table,
     process_passages,
-    update_note_from_source_file,
+    read_source,
+    replace_note_body,
 )
 from todolist.models import Task
 
@@ -143,52 +144,33 @@ class UpdateNoteTests(ServiceTestCase):
         )
 
     def test_mise_a_jour_du_contenu_et_des_parts(self):
-        update_note_from_source_file(
-            self.note, qmd_file("2025-11-24.qmd", HEADER + "# P\n### Nouveau\ny")
-        )
+        replace_note_body(self.note, "# P\n### Nouveau\ny", Note.Source.IMPORT)
 
         self.note.refresh_from_db()
         self.assertEqual(self.note.body, "# P\n### Nouveau\ny")
         self.assertEqual(parts_summary(self.note), [("P", ["Nouveau"], [], "y")])
 
-    def test_fichier_d_une_autre_date(self):
-        other = "---\ndate: 2025-11-25\n---\n# P\ny"
-
-        with self.assertRaisesMessage(InvalidNoteFileError, "date de la note"):
-            update_note_from_source_file(self.note, qmd_file("2025-11-25.qmd", other))
-
-        self.note.refresh_from_db()
-        self.assertEqual(parts_summary(self.note), [("P", ["Ancien"], [], "x")])
-
     def test_date_en_tete_differente_du_nom(self):
         with self.assertRaisesMessage(InvalidNoteFileError, "au nom du fichier"):
-            update_note_from_source_file(
-                self.note, qmd_file("2025-11-24.qmd", "---\ndate: 2025-11-25\n---\n")
-            )
+            read_source(qmd_file("2025-11-24.qmd", "---\ndate: 2025-11-25\n---\n"))
 
     def test_en_tete_sans_date(self):
         with self.assertRaisesMessage(InvalidNoteFileError, "date: 2025-11-24"):
-            update_note_from_source_file(
-                self.note, qmd_file("2025-11-24.qmd", "---\nauteur: moi\n---\n")
-            )
+            read_source(qmd_file("2025-11-24.qmd", "---\nauteur: moi\n---\n"))
 
     def test_fichier_utf8_avec_bom(self):
-        update_note_from_source_file(
-            self.note,
-            qmd_file("2025-11-24.qmd", HEADER + "# P\ny", encoding="utf-8-sig"),
+        self.assertEqual(
+            read_source(
+                qmd_file("2025-11-24.qmd", HEADER + "# P\ny", encoding="utf-8-sig")
+            ),
+            ("2025-11-24", "# P\ny"),
         )
-
-        self.note.refresh_from_db()
-        self.assertEqual(parts_summary(self.note), [("P", [], [], "y")])
 
     def test_echec_de_l_analyse_conserve_la_note(self):
         old_raw = self.note.body
 
         with self.assertRaises(ImageNotFoundError):
-            update_note_from_source_file(
-                self.note,
-                qmd_file("2025-11-24.qmd", HEADER + "# P\n![Banc](banc.png)"),
-            )
+            replace_note_body(self.note, "# P\n![Banc](banc.png)", Note.Source.IMPORT)
 
         self.note.refresh_from_db()
         self.assertEqual(self.note.body, old_raw)

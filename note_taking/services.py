@@ -11,7 +11,6 @@ from images.models import Image
 
 from .exceptions import (
     ImageNotFoundError,
-    InvalidNoteFileError,
     NoteAlreadyExistsError,
     NoteParseError,
 )
@@ -31,16 +30,6 @@ def read_source(file) -> tuple[str, str]:
     body = from_quarto(body)
     check_metadata_date(note_date, metadata)
     return note_date, body
-
-
-@transaction.atomic
-def update_note_from_source_file(note: Note, file) -> Note:
-    note_date, body = read_source(file)
-    if str(note.date) != note_date:
-        raise InvalidNoteFileError(
-            "Le fichier source ne correspond pas à la date de la note."
-        )
-    return replace_note_body(note, body, Note.Source.SOURCE_FILE)
 
 
 @transaction.atomic

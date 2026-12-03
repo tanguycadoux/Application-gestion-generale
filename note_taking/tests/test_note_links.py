@@ -14,7 +14,7 @@ from note_taking.rendering import render_note_body
 from note_taking.services import (
     insert_note_in_table,
     process_passages,
-    update_note_from_source_file,
+    read_source,
 )
 from note_taking.tests.links import new_tab_link
 
@@ -217,17 +217,15 @@ class NoteLinksImportTests(TestCase):
 
         self.assertEqual(note.body, body)
 
-    def test_remplacement_du_fichier_source(self):
-        note = Note.objects.create(date="2026-03-13", body="")
-
-        update_note_from_source_file(
-            note,
+    def test_lecture_du_fichier_d_une_note(self):
+        """Aussi pour le fichier importé depuis la page d'une note (#134)."""
+        _, body = read_source(
             self.file(
                 "2026-03-13.qmd", "---\ndate: 2026-03-13\n---\n\n[v](2026-03-12.qmd#a)"
-            ),
+            )
         )
 
-        self.assertEqual(note.body, "[v](2026-03-12#a)")
+        self.assertEqual(body, "[v](2026-03-12#a)")
 
 
 class ExtensionlessLinkTests(TestCase):

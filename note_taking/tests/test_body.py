@@ -7,7 +7,7 @@ from django.urls import reverse
 from note_taking.exceptions import NoteParseError
 from note_taking.models import Note
 from note_taking.qmd.files import split_front_matter
-from note_taking.services import insert_note_in_table, update_note_from_source_file
+from note_taking.services import insert_note_in_table, read_source
 
 HEADER = "---\ndate: 2025-11-24\n---\n"
 
@@ -45,15 +45,11 @@ class BodyFromFileTests(TestCase):
         self.assertEqual(note.body, "# P\nx")
         self.assertEqual(note.passages.get().content, "x")
 
-    def test_mise_a_jour_retire_l_en_tete(self):
-        note = Note.objects.create(date="2025-11-24")
-
-        update_note_from_source_file(
-            note, qmd_file("2025-11-24.qmd", HEADER + "# Q\ny")
+    def test_lecture_du_fichier_retire_l_en_tete(self):
+        self.assertEqual(
+            read_source(qmd_file("2025-11-24.qmd", HEADER + "# Q\ny")),
+            ("2025-11-24", "# Q\ny"),
         )
-
-        note.refresh_from_db()
-        self.assertEqual(note.body, "# Q\ny")
 
 
 class BodyFromFormTests(TestCase):

@@ -1,10 +1,12 @@
-"""Import et export : fichiers importés, version importée gardée à la place de
-celle en base, source d'une note remplacée, archives zip d'une note ou de toutes."""
+"""Import et export : fichiers importés (en lot, ou celui d'une note depuis sa page),
+version importée gardée à la place de celle en base, archives zip d'une note ou de
+toutes."""
 
 import base64
 import binascii
 import tempfile
 from functools import partial
+from pathlib import PurePosixPath
 
 from django.contrib import messages
 from django.http import FileResponse, HttpResponseBadRequest
@@ -18,7 +20,7 @@ from .. import importing
 from ..models import Note
 from ..qmd.export import write_note_archive, write_notes_archive
 from ..rendering import prefix_ids, render_note_body
-from ..services import replace_note_body, update_note_from_source_file
+from ..services import replace_note_body
 from .common import next_page, note_name, save_warnings
 from .notes import note_version
 
@@ -30,6 +32,33 @@ def import_files(request):
     if not files:
         messages.warning(request, "Aucun fichier sélectionné.")
         return redirect("note_taking:notes_list")
+    return report_response(request, files)
+
+
+@require_POST
+def import_note_file(request, note_date):
+    """Importe le fichier d'une note depuis sa page (#134) : le même compte rendu
+    que l'import en lot, qui propose de garder la version du fichier si elle
+    diffère (#115). Un autre fichier que `AAAA-MM-JJ.qmd` de cette note est refusé."""
+    note = get_object_or_404(Note, date=note_date)
+    file = request.FILES.get("import_file")
+    expected = f"{note.date}.qmd"
+    if file is None:
+        messages.error(request, f"Choisir le fichier de la note, {expected}.")
+    elif PurePosixPath(file.name or "").name != expected:
+        messages.error(
+            request,
+            f"{file.name} n'est pas le fichier de cette note : il doit s'appeler "
+            f"{expected}.",
+        )
+    else:
+        return report_response(request, [file])
+    return redirect("note_taking:note_detail", note.date)
+
+
+def report_response(request, files):
+    """Importe les fichiers et rend le compte rendu, avec, pour chaque note déjà en
+    base que son fichier modifie, les deux versions à comparer (#115)."""
     report = importing.import_files(files)
     comparisons = [
         {
@@ -88,23 +117,6 @@ def keep_imported_version(request, note_date):
         return redirect("note_taking:note_detail", note.date)
     messages.success(request, f"{note_name(note)} : la version importée est gardée.")
     save_warnings(request, note)
-    return redirect(next_page(note))
-
-
-@require_POST
-def update_source_file(request, note_date):
-    note = get_object_or_404(Note, date=note_date)
-    file = request.FILES.get("note_update_source_file")
-    if file is None:
-        messages.error(request, "Choisir un fichier.")
-    else:
-        try:
-            update_note_from_source_file(note, file)
-        except AppError as e:
-            messages.error(request, f"Erreur lors de la mise à jour de la note : {e}")
-        else:
-            messages.success(request, f"{note_name(note)} est modifiée.")
-            save_warnings(request, note)
     return redirect(next_page(note))
 
 
