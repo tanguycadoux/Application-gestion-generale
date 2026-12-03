@@ -1,6 +1,8 @@
 """Rendu d'une note et d'un passage : assemblage des étapes du rendu, et
 identifiants des titres d'une note."""
 
+import re
+
 from .blocks import render_markdown
 from .empty_links import fill_empty_links
 from .floats import number_floats
@@ -59,6 +61,16 @@ def render_note_body(body: str, heading_ids: bool = False) -> str:
     )
     html = HEADING_TAG_REGEX.sub(shift_heading, html)
     return finish_links(add_heading_ids(html) if heading_ids else html)
+
+
+ID_REGEX = re.compile(r'(\bid="|\bhref="#)([^"]+)"')
+
+
+def prefix_ids(html: str, prefix: str) -> str:
+    """Préfixe les identifiants d'un rendu, et les liens qui y mènent, pour en
+    montrer plusieurs dans une page (#115 : une note et sa version importée), sans
+    qu'une figure ou un tableau numéroté ait le même identifiant dans les deux."""
+    return ID_REGEX.sub(lambda m: f'{m[1]}{prefix}{m[2]}"', html)
 
 
 def note_heading_ids(body: str, titles: list[str]) -> list[str]:

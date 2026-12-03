@@ -10,6 +10,7 @@ import unittest
 from datetime import timedelta
 from pathlib import Path
 
+from django.core.files.uploadedfile import SimpleUploadedFile
 from django.test import TestCase
 from django.urls import reverse
 from django.utils import timezone
@@ -309,6 +310,22 @@ class HtmlValidationTests(TestCase):
             )
             self.assertEqual(response.status_code, 409)
             path = Path(directory) / "note_conflit.html"
+            path.write_bytes(response.content)
+            paths.append(path)
+
+            # Le compte rendu d'un réimport : la note en base et le fichier comparés,
+            # avec le choix de la version à garder (#115).
+            source = f"---\ndate: {self.note.date}\n---\n\n{NOTE_BODY}\nAjout"
+            response = self.client.post(
+                reverse("note_taking:import_files"),
+                {
+                    "import_files": [
+                        SimpleUploadedFile(f"{self.note.date}.qmd", source.encode())
+                    ]
+                },
+            )
+            self.assertContains(response, "Garder la version importée")
+            path = Path(directory) / "import_compte_rendu.html"
             path.write_bytes(response.content)
             paths.append(path)
 

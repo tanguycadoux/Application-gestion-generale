@@ -15,10 +15,20 @@
                 {% include "note_taking/import_report_notes.html" with notes=report.created %}
             </details>
 
+            {% if comparisons %}
+                <section aria-labelledby="report-differing" class="flex flex-col gap-2">
+                    <h3 id="report-differing" class="font-semibold">Notes déjà en base, différentes du fichier ({{ comparisons|length }})</h3>
+                    <p class="text-sm text-slate-600">La version en base est gardée, sauf pour les notes où vous choisissez celle du fichier importé.</p>
+                    {% for comparison in comparisons %}
+                        {% include "note_taking/import_report_version.html" %}
+                    {% endfor %}
+                </section>
+            {% endif %}
+
             <details>
-                <summary class="cursor-pointer font-semibold">Notes ignorées, déjà en base ({{ report.skipped|length }})</summary>
-                <p class="text-sm text-slate-600">La version en base est conservée : celle du fichier importé ne l'a pas été.</p>
-                {% include "note_taking/import_report_notes.html" with notes=report.skipped %}
+                <summary class="cursor-pointer font-semibold">Notes identiques, déjà en base ({{ report.identical|length }})</summary>
+                <p class="text-sm text-slate-600">Le fichier importé a le même texte que la note en base (lignes vides mises à part) : rien à choisir.</p>
+                {% include "note_taking/import_report_notes.html" with notes=report.identical %}
             </details>
 
             {% if report.failed %}
