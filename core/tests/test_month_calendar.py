@@ -1,5 +1,6 @@
 """Tests de la grille mensuelle et du composant de calendrier partagés (#167)."""
 
+import unittest
 from dataclasses import dataclass
 from datetime import date
 
@@ -133,3 +134,62 @@ class SharedComponentTests(TestCase):
                 self.assertIn(
                     '<section id="calendar" aria-labelledby="calendar-title"', html
                 )
+
+
+@unittest.expectedFailure
+class CellHeightTests(TestCase):
+    """Une case qui déborde agrandit sa semaine, et toutes les cases de la semaine
+    la suivent, dans Chrome comme dans Firefox (#512).
+
+    Les deux moteurs ne résolvent pas de la même façon `height: 100%` dans une
+    cellule de tableau : Firefox s'arrête à la hauteur fixée de la cellule et
+    « + N autres » est coupé. La case garde donc sa hauteur naturelle, et son
+    cadre est tracé sur toute la cellule par un pseudo-élément positionné."""
+
+    def day(self, **flags):
+        from core.month_calendar import CalendarDay
+
+        values = {"in_month": True, "is_today": False, "is_weekend": False}
+        return CalendarDay(date=date(2026, 12, 10), **(values | flags))
+
+    def classes(self, **options) -> list[str]:
+        from core.calendar_cells import calendar_cell_classes
+
+        day_flags = {k: options.pop(k) for k in ("is_today",) if k in options}
+        return calendar_cell_classes(self.day(**day_flags), **options).split()
+
+    def test_pas_de_hauteur_en_pourcentage(self):
+        for options in ({}, {"inactive": True}, {"clickable": False}):
+            with self.subTest(**options):
+                classes = self.classes(**options)
+
+                self.assertNotIn("h-full", classes)
+                self.assertIn("min-h-24", classes)
+
+    def test_cadre_trace_sur_toute_la_cellule(self):
+        for options in ({}, {"inactive": True}, {"clickable": False}):
+            with self.subTest(**options):
+                classes = self.classes(**options)
+
+                self.assertIn("before:absolute", classes)
+                self.assertIn("before:inset-0", classes)
+                # La case n'est pas le bloc de référence du cadre : la cellule l'est.
+                self.assertNotIn("relative", classes)
+                for token in classes:
+                    if token.startswith(("border", "bg-", "rounded", "ring")):
+                        self.fail(f"{token} : sur la case, pas sur son cadre")
+
+    def test_aujourd_hui_entoure_sur_tout_le_cadre(self):
+        self.assertIn("before:ring-2", self.classes(is_today=True))
+
+    def test_case_lien_cliquable_sur_toute_la_cellule(self):
+        self.assertIn("after:absolute", self.classes())
+        self.assertNotIn("after:absolute", self.classes(clickable=False))
+
+    def test_cellule_bloc_de_reference_du_cadre(self):
+        for url in (reverse("note_taking:index"), reverse("todolist:index")):
+            with self.subTest(url=url):
+                html = self.client.get(url).content.decode()
+                body = html.split("<tbody>")[1].split("</tbody>")[0]
+
+                self.assertRegex(body, r'<td class="[^"]*\brelative\b[^"]*\bisolate\b')
