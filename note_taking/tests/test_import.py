@@ -1,8 +1,10 @@
 """Tests de l'import unifié : notes qmd, images et archives de l'export (#114)."""
 
+import base64
 import io
 import shutil
 import tempfile
+import unittest
 import zipfile
 
 from django.core.files.uploadedfile import SimpleUploadedFile
@@ -65,17 +67,31 @@ class ImportArchiveTests(ImportTestCase):
         note = Note.objects.get(date="2025-11-24")
         self.assertEqual(note.passages.get().images.get().name, "banc.png")
 
-    def test_note_existante_ignoree_sans_modification(self):
+    @unittest.expectedFailure
+    def test_note_existante_proposee_sans_modification(self):
         existing = Note.objects.create(date="2025-11-24", body="# P\nVersion en base")
 
         report = self.run_import(
             archive(**{"2025-11-24.qmd": qmd("2025-11-24", "# P\nVersion archive")})
         )
 
-        self.assertEqual(report.skipped, [existing])
+        [version] = report.differing
+        self.assertEqual(version.note, existing)
+        self.assertEqual(version.body, "# P\nVersion archive")
         self.assertEqual(report.created, [])
         existing.refresh_from_db()
         self.assertEqual(existing.body, "# P\nVersion en base")
+
+    @unittest.expectedFailure
+    def test_note_identique_sans_choix(self):
+        existing = Note.objects.create(date="2025-11-24", body="# P\nMême texte")
+
+        report = self.run_import(
+            archive(**{"2025-11-24.qmd": qmd("2025-11-24", "# P\n\nMême texte\n")})
+        )
+
+        self.assertEqual(report.identical, [existing])
+        self.assertEqual(report.differing, [])
 
     def test_image_existante_gardee(self):
         image = import_image(image_file("banc.png", "en base"))
@@ -194,12 +210,14 @@ class ImportFilesTests(ImportTestCase):
         self.assertEqual(report.failed, [])
         self.assertEqual(Image.objects.count(), 1)
 
-    def test_note_deja_en_base_ignoree(self):
+    @unittest.expectedFailure
+    def test_note_deja_en_base_proposee(self):
         existing = Note.objects.create(date="2025-11-24", body="# P\nen base")
 
         report = self.run_import(qmd_file("2025-11-24", "# P\nnouvelle"))
 
-        self.assertEqual(report.skipped, [existing])
+        self.assertEqual([v.note for v in report.differing], [existing])
+        self.assertEqual(report.differing[0].version, existing.updated.isoformat())
         existing.refresh_from_db()
         self.assertEqual(existing.body, "# P\nen base")
 
@@ -236,6 +254,7 @@ class ImportViewTests(TestCase):
         data = {"import_files": list(files)} if files else {}
         return self.client.post(reverse("note_taking:import_files"), data)
 
+    @unittest.expectedFailure
     def test_compte_rendu_affiche(self):
         existing = Note.objects.create(date="2025-11-24", body="# P\nx")
 
@@ -244,7 +263,7 @@ class ImportViewTests(TestCase):
         )
 
         self.assertContains(response, "Notes créées (1)")
-        self.assertContains(response, "Notes ignorées, déjà en base (1)")
+        self.assertContains(response, "Notes déjà en base, différentes du fichier (1)")
         self.assertContains(
             response,
             f'href="{reverse("note_taking:note_detail", args=[existing.date])}"',
@@ -279,3 +298,98 @@ class ImportViewTests(TestCase):
             r"</svg>Importer</button>"
             r"\s*</form>\s*<a [^>]*" + f'href="{reverse("note_taking:export_notes")}"',
         )
+
+
+class ImportedVersionChoiceTests(TestCase):
+    """Au réimport, choisir la version d'une note déjà en base (#115)."""
+
+    def setUp(self):
+        self.note = Note.objects.create(date="2025-11-24", body="# P\nVersion en base")
+
+    def report(self, body="# P\nVersion archive"):
+        return self.client.post(
+            reverse("note_taking:import_files"),
+            {"import_files": [qmd_file("2025-11-24", body)]},
+        )
+
+    def keep(self, body="# P\nVersion archive", version=None, **headers):
+        return self.client.post(
+            reverse("note_taking:keep_imported_version", args=[self.note.date]),
+            {
+                "body": base64.b64encode(body.encode()).decode(),
+                "version": version or self.note.updated.isoformat(),
+            },
+            headers=headers,
+        )
+
+    @unittest.expectedFailure
+    def test_compte_rendu_montre_les_deux_versions_et_le_choix(self):
+        response = self.report()
+
+        self.assertContains(response, "Version en base")
+        self.assertContains(response, "Version archive")
+        self.assertContains(response, "1 ligne ajoutée, 1 retirée")
+        self.assertContains(
+            response,
+            f'action="{reverse("note_taking:keep_imported_version", args=[self.note.date])}"',
+        )
+        self.assertContains(response, "Garder la version importée")
+        self.assertContains(response, f'value="{self.note.updated.isoformat()}"')
+        self.note.refresh_from_db()
+        self.assertEqual(self.note.body, "# P\nVersion en base")
+
+    @unittest.expectedFailure
+    def test_note_identique_listee_a_part(self):
+        response = self.report("# P\nVersion en base")
+
+        self.assertContains(response, "Notes identiques, déjà en base (1)")
+        self.assertNotContains(response, "Garder la version importée")
+
+    @unittest.expectedFailure
+    def test_garder_la_version_importee(self):
+        response = self.keep("# Projet importé\r\nVersion archive\n")
+
+        self.assertRedirects(
+            response, reverse("note_taking:note_detail", args=[self.note.date])
+        )
+        self.note.refresh_from_db()
+        self.assertEqual(self.note.body, "# Projet importé\r\nVersion archive\n")
+        self.assertEqual(self.note.updated_by, Note.Source.IMPORT)
+        self.assertEqual(self.note.passages.get().project.name, "Projet importé")
+
+    @unittest.expectedFailure
+    def test_garder_la_version_importee_avec_htmx(self):
+        response = self.keep(HX_Request="true")
+
+        self.assertEqual(response.status_code, 200)
+        self.assertContains(response, "version importée est gardée")
+        self.assertNotContains(response, "<html")
+        self.note.refresh_from_db()
+        self.assertEqual(self.note.body, "# P\nVersion archive")
+
+    @unittest.expectedFailure
+    def test_note_modifiee_depuis_l_import_pas_remplacee(self):
+        response = self.keep(version="2020-01-01T00:00:00+00:00", HX_Request="true")
+
+        self.assertContains(response, "modifiée depuis l'import")
+        self.note.refresh_from_db()
+        self.assertEqual(self.note.body, "# P\nVersion en base")
+
+    @unittest.expectedFailure
+    def test_texte_illisible_refuse(self):
+        response = self.client.post(
+            reverse("note_taking:keep_imported_version", args=[self.note.date]),
+            {"body": "pas du base64 !", "version": self.note.updated.isoformat()},
+        )
+
+        self.assertEqual(response.status_code, 400)
+        self.note.refresh_from_db()
+        self.assertEqual(self.note.body, "# P\nVersion en base")
+
+    @unittest.expectedFailure
+    def test_post_seulement(self):
+        response = self.client.get(
+            reverse("note_taking:keep_imported_version", args=[self.note.date])
+        )
+
+        self.assertEqual(response.status_code, 405)
