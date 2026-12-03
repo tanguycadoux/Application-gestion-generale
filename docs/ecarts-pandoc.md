@@ -23,6 +23,7 @@ Le rendu des notes suit le Markdown de Pandoc, celui de Quarto (voir [`architect
 | Numéros des tableaux et figures | sur tout le document | repartent de 1 à chaque rendu : la note, ou l'extrait seul | un extrait est rendu sans le reste de la note | #278 | numérotés par Quarto |
 | Liste dont certains éléments seulement sont suivis d'une ligne vide | un seul élément aéré aère toute la liste ; une ligne vide entre deux sous-éléments n'aère que la sous-liste | seuls les éléments voisins de la ligne vide sont aérés, le parent des sous-éléments aussi | règle de Python-Markdown ; écart connu, non traité | #482 | règle de Pandoc |
 | Images d'une figure en colonnes | 1a, 1b | leur légende, sans numéro | écart connu, non traité | #278 | 1a, 1b |
+| `\qty{9.81}{m/s^2}`, `\unit{…}`, `\num{…}` (siunitx) | commande inconnue sans le paquet : erreur en PDF, rien en HTML (MathJax) | grandeur mise en forme : virgule décimale, espace fine des milliers, puissance de dix, unités droites | écrire des grandeurs proprement ; KaTeX ne connaît pas siunitx, `siunitx.js` développe ces commandes avant le rendu | #519 | à charger : `\usepackage{siunitx}` dans `include-in-header` pour un PDF ; pour le HTML, l'extension `siunitx` de MathJax (pas de solution simple dans Quarto) |
 
 ## Syntaxes non prises en charge
 
