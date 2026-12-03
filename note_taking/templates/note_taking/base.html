@@ -9,6 +9,8 @@
     {# Formules LaTeX du contenu des notes (#99), affichées par KaTeX embarqué. #}
     <link rel="stylesheet" href="{% static 'vendor/katex/katex.min.css' %}">
     <script src="{% static 'vendor/katex/katex.min.js' %}" defer></script>
+    {# Grandeurs et unités de siunitx, développées avant le rendu (#519). #}
+    <script src="{% static 'note_taking/siunitx.js' %}" defer></script>
     <script src="{% static 'note_taking/math.js' %}" defer></script>
     {# Bouton « Copier le chemin » des liens vers un fichier (#496). #}
     <script src="{% static 'note_taking/file_paths.js' %}" defer></script>
