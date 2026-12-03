@@ -59,7 +59,8 @@ def run_in_chrome() -> dict:
 <script>{siunitx or ""}</script>
 <body><script type="module">
 {module}
-const filled = (template) => template.replaceAll("${{}}", "x");
+// « 1 » : un nombre, que `\\qty` et `\\num` (siunitx.js, #519) acceptent aussi.
+const filled = (template) => template.replaceAll("${{}}", "1");
 const render = (tex, display) => {{
   const element = document.createElement("span");
   const expanded = window.Siunitx ? Siunitx.expand(tex) : tex;
