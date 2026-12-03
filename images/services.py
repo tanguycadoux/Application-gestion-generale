@@ -1,5 +1,6 @@
 """Services des images : import et suppression."""
 
+import re
 from functools import partial
 from pathlib import Path
 from xml.etree import ElementTree
@@ -75,3 +76,20 @@ def delete_image(image: Image) -> None:
             f"L'image {image.name} est utilisée par des notes : elle ne peut pas "
             "être supprimée."
         ) from None
+
+
+# Caractères interdits dans un nom de fichier (Windows), et caractères de contrôle.
+FORBIDDEN_FILENAME_REGEX = re.compile(r'[\\/:*?"<>|\x00-\x1f\x7f]')
+DOWNLOAD_NAME_LENGTH = 120
+
+
+def download_filename(image: Image, name: str) -> str:
+    """Nom du fichier téléchargé (#516) : `name` (la légende, calculée au rendu), ses
+    caractères interdits devenus des espaces, espaces réduits, borné, puis l'extension du fichier ; sans
+    nom utilisable, le nom de l'image en base."""
+    # Remplacé par une espace : « vue/générale » ne devient pas « vuegénérale ».
+    stem = " ".join(FORBIDDEN_FILENAME_REGEX.sub(" ", name).split())
+    stem = stem[:DOWNLOAD_NAME_LENGTH].strip(" .")
+    if not stem:
+        return image.name
+    return stem + Path(image.file.name or image.name).suffix

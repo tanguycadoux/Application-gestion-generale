@@ -1,0 +1,29 @@
+{% load ui %}
+{% comment %}
+Fenêtre d'une image agrandie (#516), ouverte par image_viewer.js au clic (ou Entrée)
+sur une image en base du rendu d'une note : zoom, déplacement, image précédente et
+suivante, téléchargement. Sans JavaScript, elle ne s'ouvre pas : l'image reste dans
+la note, avec son bouton « Télécharger ».
+{% endcomment %}
+<dialog id="image-viewer" aria-label="Image agrandie" class="m-0 h-dvh max-h-none w-dvw max-w-none bg-transparent p-0 text-white backdrop:bg-slate-950/95 print:hidden">
+    <div class="flex h-full flex-col">
+        <div class="flex flex-wrap items-center gap-1 bg-slate-950/60 px-2 py-1" role="toolbar" aria-label="Outils de l'image">
+            <p class="min-w-14 px-2 text-sm tabular-nums" data-viewer-position></p>
+            <div class="flex-1"></div>
+            <button type="button" class="rounded-lg p-2 hover:bg-white/15 focus-visible:outline-2 focus-visible:outline-white disabled:opacity-40" aria-label="Zoom arrière" title="Zoom arrière (−)" aria-keyshortcuts="-" data-viewer-zoom-out>{% icon "zoom_out" %}</button>
+            <output class="min-w-16 text-center text-sm tabular-nums" aria-live="polite" data-viewer-level></output>
+            <button type="button" class="rounded-lg p-2 hover:bg-white/15 focus-visible:outline-2 focus-visible:outline-white disabled:opacity-40" aria-label="Zoom avant" title="Zoom avant (+)" aria-keyshortcuts="+" data-viewer-zoom-in>{% icon "zoom_in" %}</button>
+            <button type="button" class="rounded-lg p-2 hover:bg-white/15 focus-visible:outline-2 focus-visible:outline-white" aria-label="Ajuster à l'écran" title="Ajuster à l'écran (0)" aria-keyshortcuts="0" data-viewer-fit>{% icon "fit_screen" %}</button>
+            <button type="button" class="rounded-lg p-2 hover:bg-white/15 focus-visible:outline-2 focus-visible:outline-white" aria-label="Taille réelle (100 %)" title="Taille réelle (100 %)" data-viewer-actual>{% icon "fullscreen" %}</button>
+            <a class="rounded-lg p-2 hover:bg-white/15 focus-visible:outline-2 focus-visible:outline-white" href="#" download aria-label="Télécharger l'image" title="Télécharger l'image" data-viewer-download>{% icon "download" %}</a>
+            <button type="button" class="rounded-lg p-2 hover:bg-white/15 focus-visible:outline-2 focus-visible:outline-white" aria-label="Fermer" title="Fermer (Échap)" autofocus data-viewer-close>{% icon "close" %}</button>
+        </div>
+        {# Le fond : glisser y déplace l'image zoomée, un clic hors de l'image ferme. #}
+        <div class="relative min-h-0 flex-1 touch-none overflow-hidden select-none" data-viewer-stage>
+            {# L'image agrandie, créée par le script : sans adresse, une <img> serait invalide. #}
+            <button type="button" class="absolute top-1/2 left-2 -translate-y-1/2 rounded-full bg-slate-950/60 p-2 hover:bg-slate-950/80 focus-visible:outline-2 focus-visible:outline-white disabled:hidden" aria-label="Image précédente" title="Image précédente (←)" aria-keyshortcuts="ArrowLeft" data-viewer-previous>{% icon "chevron_left" class="size-8" %}</button>
+            <button type="button" class="absolute top-1/2 right-2 -translate-y-1/2 rounded-full bg-slate-950/60 p-2 hover:bg-slate-950/80 focus-visible:outline-2 focus-visible:outline-white disabled:hidden" aria-label="Image suivante" title="Image suivante (→)" aria-keyshortcuts="ArrowRight" data-viewer-next>{% icon "chevron_right" class="size-8" %}</button>
+        </div>
+        <div class="max-h-[25vh] overflow-auto bg-slate-950/60 px-4 py-2 text-center text-sm [&_a]:text-blue-200 [&_a]:underline" data-viewer-caption></div>
+    </div>
+</dialog>
