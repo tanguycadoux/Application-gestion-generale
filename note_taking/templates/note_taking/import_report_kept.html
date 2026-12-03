@@ -1,0 +1,17 @@
+{% load ui %}
+{# Réponse htmx au choix de la version importée (#115) : remplace l'encadré de la note dans le compte rendu. #}
+<div class="rounded-lg border p-3 {% if error %}border-red-200 bg-red-50 text-red-800{% else %}border-green-200 bg-green-50{% endif %}" role="{% if error %}alert{% else %}status{% endif %}">
+    {% if error %}
+        <p>{{ error }}</p>
+    {% else %}
+        <p>
+            <a href="{% url 'note_taking:note_detail' note.date %}">Note du {% date_time note.date "long" %}</a> : la version importée est gardée.
+            {% for follow_up in note.follow_ups %} · <a href="{{ follow_up.url }}">{{ follow_up.label }}</a>{% endfor %}
+        </p>
+        {% if note.warnings %}
+            <ul class="list-disc pl-6 text-sm text-amber-800">
+                {% for warning in note.warnings %}<li>{{ warning }}</li>{% endfor %}
+            </ul>
+        {% endif %}
+    {% endif %}
+</div>

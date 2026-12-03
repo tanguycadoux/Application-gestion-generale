@@ -1,6 +1,6 @@
-{# Ce qui a changé dans la version enregistrée depuis l'ouverture de l'éditeur (#471) : le texte est échappé. #}
+{# Ce qui a changé dans la version enregistrée depuis l'ouverture de l'éditeur (#471), ou ce que change une version importée (#115, `changes_intro`) : le texte est échappé. #}
 {% if conflict_changes %}
-    <p class="mt-2">Ce qui a changé dans la version enregistrée :</p>
+    <p class="mt-2">{{ changes_intro|default:"Ce qui a changé dans la version enregistrée :" }}</p>
     <ul class="my-2 space-y-2">
         {% for change in conflict_changes %}
             <li>

@@ -1,0 +1,35 @@
+{% load ui %}
+{# Une note déjà en base que le fichier importé modifie (#115) : les deux versions, et le choix de garder celle du fichier. Le texte importé revient encodé en base64 (voir `keep_imported_version`). #}
+{% with note=comparison.version.note %}
+    <details class="rounded-lg border border-slate-200 p-3" data-imported-version>
+        <summary class="cursor-pointer font-semibold">
+            Note du {% date_time note.date "long" %}
+            <span class="font-normal text-slate-600">· {{ comparison.version.changes|length }} endroit{{ comparison.version.changes|length|pluralize }} modifié{{ comparison.version.changes|length|pluralize }}</span>
+        </summary>
+        <div class="mt-3 flex flex-col gap-3">
+            {% include "note_taking/note/conflict_changes.html" with conflict_changes=comparison.version.changes changes_intro="Ce que change la version importée :" %}
+            <div class="grid gap-3 lg:grid-cols-2">
+                <section aria-labelledby="saved-{{ note.date|date:'Y-m-d' }}" class="flex min-w-0 flex-col gap-1">
+                    <h3 id="saved-{{ note.date|date:'Y-m-d' }}" class="text-sm font-semibold text-slate-700">En base <a href="{% url 'note_taking:note_detail' note.date %}" class="font-normal">(ouvrir la note)</a></h3>
+                    <div class="rendered-content max-h-96 overflow-auto rounded-lg border border-slate-200 bg-white p-3">{{ comparison.saved_html|safe }}</div>
+                </section>
+                <section aria-labelledby="imported-{{ note.date|date:'Y-m-d' }}" class="flex min-w-0 flex-col gap-1">
+                    <h3 id="imported-{{ note.date|date:'Y-m-d' }}" class="text-sm font-semibold text-slate-700">Fichier importé</h3>
+                    <div class="rendered-content max-h-96 overflow-auto rounded-lg border border-slate-200 bg-white p-3">{{ comparison.imported_html|safe }}</div>
+                </section>
+            </div>
+            <form method="post"
+                  action="{% url 'note_taking:keep_imported_version' note.date %}"
+                  data-hx-post="{% url 'note_taking:keep_imported_version' note.date %}"
+                  data-hx-target="closest [data-imported-version]"
+                  data-hx-swap="outerHTML"
+                  class="flex flex-wrap items-center gap-3">
+                {% csrf_token %}
+                <input type="hidden" name="body" value="{{ comparison.body }}">
+                <input type="hidden" name="version" value="{{ comparison.version.version }}">
+                {% button "Garder la version importée" icon="check_circle" %}
+                <p class="text-sm text-slate-600">Sans ce choix, la version en base est gardée.</p>
+            </form>
+        </div>
+    </details>
+{% endwith %}

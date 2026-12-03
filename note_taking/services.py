@@ -23,40 +23,47 @@ from .rendering import IMAGE_PATH_REGEX, image_name, note_heading_ids, with_path
 from .signals import NoteFollowUp, passages_processed
 
 
-@transaction.atomic
-def update_note_from_source_file(note: Note, file) -> Note:
+def read_source(file) -> tuple[str, str]:
+    """Lit un fichier de note AAAA-MM-JJ.qmd : (date, corps sans bloc d'en-tête)."""
     note_date, content = read_note_file(file)
     metadata, body = split_front_matter(content)
     # Les liens entre notes perdent l'extension du fichier exporté (#206).
     body = from_quarto(body)
     check_metadata_date(note_date, metadata)
+    return note_date, body
 
+
+@transaction.atomic
+def update_note_from_source_file(note: Note, file) -> Note:
+    note_date, body = read_source(file)
     if str(note.date) != note_date:
         raise InvalidNoteFileError(
             "Le fichier source ne correspond pas à la date de la note."
         )
+    return replace_note_body(note, body, Note.Source.SOURCE_FILE)
 
+
+@transaction.atomic
+def replace_note_body(note: Note, body: str, source: str) -> Note:
+    """Remplace le texte d'une note et recalcule ses passages, en tout ou rien."""
     note.body = body
-    note.save(source=Note.Source.SOURCE_FILE)
-
+    note.save(source=source)
     process_passages(note)
     return note
 
 
 @transaction.atomic
 def insert_note_in_table(file) -> Note:
-    note_date, content = read_note_file(file)
-    metadata, body = split_front_matter(content)
-    # Les liens entre notes perdent l'extension du fichier exporté (#206).
-    body = from_quarto(body)
-    check_metadata_date(note_date, metadata)
-
+    note_date, body = read_source(file)
     if Note.objects.filter(date=note_date).exists():
         raise NoteAlreadyExistsError(f"Une note existe déjà pour le {note_date}.")
+    return create_note(note_date, body)
 
+
+@transaction.atomic
+def create_note(note_date: str, body: str) -> Note:
     note = Note(date=date.fromisoformat(note_date), body=body)
     note.save(source=Note.Source.IMPORT)
-
     process_passages(note)
     return note
 

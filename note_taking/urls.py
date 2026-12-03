@@ -35,6 +35,11 @@ urlpatterns = [
     path("notes/suggestions/", views.note_suggestions, name="note_suggestions"),
     path("notes/<date:note_date>/", views.NoteDetail.as_view(), name="note_detail"),
     path("notes/<date:note_date>/export/", views.export_note, name="export_note"),
+    path(
+        "notes/<date:note_date>/imported-version/",
+        views.keep_imported_version,
+        name="keep_imported_version",
+    ),
     path("notes/<date:note_date>/edit/", views.edit_note, name="edit_note"),
     path(
         "notes/<date:note_date>/project-rename/",

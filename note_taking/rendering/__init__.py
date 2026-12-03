@@ -37,7 +37,7 @@ from .images import (
 )
 from .markdown import render_plain_markdown
 from .new_tab import without_new_tab_marks
-from .notes import note_heading_ids, render_note_body, render_passage
+from .notes import note_heading_ids, prefix_ids, render_note_body, render_passage
 from .sanitize import sanitize_html
 
 __all__ = [
@@ -54,6 +54,7 @@ __all__ = [
     "number_floats",
     "remote_images_as_links",
     "render_markdown",
+    "prefix_ids",
     "render_note_body",
     "render_passage",
     "render_plain_markdown",

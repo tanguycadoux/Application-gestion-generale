@@ -10,7 +10,9 @@ Chaque fichier sélectionné est traité selon son type :
 
 Les images sont importées avant les notes, qui les citent. La base fait foi :
 une image déjà présente sous ce nom est gardée (le fichier importé est écarté,
-sans doublon), une note dont la date existe déjà est ignorée, jamais remplacée.
+sans doublon). Une note dont la date existe déjà n'est jamais remplacée par
+l'import : si le fichier en diffère, le compte rendu montre les deux versions et
+laisse choisir celle à garder, note par note (#115).
 """
 
 import zipfile
@@ -25,19 +27,36 @@ from images.exceptions import ImageError
 from images.models import Image
 from images.services import import_image
 
-from .exceptions import NoteAlreadyExistsError
 from .models import Note
 from .qmd.export import IMAGES_DIR
-from .services import insert_note_in_table
+from .services import create_note, read_source
+from .text_merge import Change, describe_changes
 
 IMAGE_EXTENSIONS = {".png", ".jpg", ".jpeg", ".gif", ".webp", ".bmp", ".svg"}
 
 
 @dataclass
+class ImportedVersion:
+    """Le texte d'un fichier importé pour une note déjà en base, qui en diffère."""
+
+    note: Note
+    body: str
+    # Date de modification de la note lue à l'import : la remplacer ensuite n'est
+    # permis que si elle n'a pas changé entre-temps.
+    version: str
+    # Ce qui change de la version en base à celle du fichier.
+    changes: list[Change]
+
+
+@dataclass
 class ImportReport:
     created: list[Note] = field(default_factory=list)
-    # Notes déjà en base à la date d'un fichier importé, laissées intactes.
-    skipped: list[Note] = field(default_factory=list)
+    # Notes déjà en base au même texte que le fichier importé (lignes vides mises
+    # à part) : rien à choisir.
+    identical: list[Note] = field(default_factory=list)
+    # Notes déjà en base dont le fichier importé diffère : laissées intactes, en
+    # attendant le choix de l'utilisateur.
+    differing: list[ImportedVersion] = field(default_factory=list)
     # (nom du fichier, message d'erreur)
     failed: list[tuple[str, str]] = field(default_factory=list)
     images_imported: list[str] = field(default_factory=list)
@@ -79,17 +98,28 @@ def import_files(files: Iterable[File]) -> ImportReport:
             report.images_imported.append(name)
 
     for note_file in sorted(notes, key=lambda f: f.name or ""):
-        name = note_file.name or ""
         try:
-            note = insert_note_in_table(note_file)
-        except NoteAlreadyExistsError:
-            report.skipped.append(Note.objects.get(date=PurePosixPath(name).stem))
+            import_note(note_file, report)
         except AppError as e:
-            report.failed.append((name, str(e)))
-        else:
-            report.created.append(note)
+            report.failed.append((note_file.name or "", str(e)))
 
     return report
+
+
+def import_note(file: File, report: ImportReport) -> None:
+    """Crée la note du fichier, ou la compare à celle déjà en base à sa date."""
+    note_date, body = read_source(file)
+    existing = Note.objects.filter(date=note_date).first()
+    if existing is None:
+        report.created.append(create_note(note_date, body))
+        return
+    changes = describe_changes(existing.body, body)
+    if not changes:
+        report.identical.append(existing)
+        return
+    report.differing.append(
+        ImportedVersion(existing, body, existing.updated.isoformat(), changes)
+    )
 
 
 def read_archive(

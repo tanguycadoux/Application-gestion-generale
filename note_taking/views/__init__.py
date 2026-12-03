@@ -42,7 +42,13 @@ from .saved_searches import (
     rename_saved_search,
 )
 from .search import notes_search
-from .transfer import export_note, export_notes, import_files, update_source_file
+from .transfer import (
+    export_note,
+    export_notes,
+    import_files,
+    keep_imported_version,
+    update_source_file,
+)
 
 __all__ = [
     "ImageDetail",
@@ -60,6 +66,7 @@ __all__ = [
     "image_capture",
     "image_suggestions",
     "import_files",
+    "keep_imported_version",
     "index",
     "new_note",
     "note_by_id",
