@@ -7,10 +7,13 @@
 // - `wrap` : le squelette d'une sélection, dont le texte remplace `¦` ; sans lui, la
 //   sélection n'est pas touchée ;
 // - `inline` : dans la ligne, et non sur ses propres lignes ;
-// - `fields` : les nombres demandés avant d'insérer ; `skeleton` les reçoit.
-import { startCompletion } from "@codemirror/autocomplete";
+// - `fields` : les nombres demandés avant d'insérer ; `skeleton` les reçoit ;
+// - `mathTemplate` : un modèle LaTeX à champs (math_templates.js, #520).
+import { snippet, startCompletion } from "@codemirror/autocomplete";
 import { isolateHistory } from "@codemirror/commands";
 import { EditorSelection } from "@codemirror/state";
+import { inMath } from "./formatting.js";
+import { MATH_TEMPLATES, mathSnippet } from "./math_templates.js";
 import { tableAt, tableSkeleton } from "./tables.js";
 
 // Les dimensions d'un tableau, à l'insertion et ensuite (`table_edit.js`).
@@ -61,6 +64,8 @@ function blockTemplates(callouts) {
         { label: "Formule", blocks: [
             { label: "En bloc", skeleton: "$$\n«»\n$$", wrap: "$$\n«¦»\n$$", math: true },
             { label: "Dans la ligne", skeleton: "$«»$", wrap: "$«¦»$", inline: true, math: true },
+            // Dans une formule, ou hors formule (entouré de `$…$`).
+            { label: "Modèles", blocks: MATH_TEMPLATES.map((template) => ({ label: template.label, mathTemplate: template })) },
         ] },
         { label: "Mise en page", blocks: [
             { label: "Colonnes…", skeleton: columnsBlock, fields: [{ name: "columns", label: "Colonnes", value: 2, min: 2, max: MAX_LAYOUT }] },
@@ -173,6 +178,34 @@ function insertTemplate(view, block, counts) {
     if (block.complete) startCompletion(view);
 }
 
+/** Le texte d'un modèle LaTeX au curseur (`null` : la sélection ne peut pas y entrer). */
+function mathTemplateText(state, template) {
+    const { from, to } = state.selection.main;
+    return mathSnippet(template.template, {
+        selected: state.sliceDoc(from, to),
+        inFormula: inMath(state, from),
+        display: template.display,
+    });
+}
+
+/**
+ * Insère un modèle LaTeX à champs (#520) : la sélection remplit le premier champ, Tab
+ * passe au suivant. Hors formule, entouré de `$…$` ; un environnement en bloc va sur ses
+ * propres lignes, entre `$$`. Un seul Ctrl+Z l'annule.
+ */
+function insertMathTemplate(view, template) {
+    const { state } = view;
+    const text = mathTemplateText(state, template);
+    if (text === null) return;
+    const range = state.selection.main;
+    let place = { from: range.from, to: range.to, prefix: "", suffix: "" };
+    if (template.display && !inMath(state, range.from)) {
+        const at = blockPosition(state);
+        place = range.empty ? separate(state, at, at) : separate(state, range.from, range.to);
+    }
+    snippet(place.prefix + text + place.suffix)(view, null, place.from, place.to);
+}
+
 /** Le choix de nombres (`fields`), rendus à `run` par le bouton `action` ; `close` ferme le menu. */
 export function countsForm({ label: title, fields, action, run }) {
     return (view, close) => {
@@ -223,6 +256,10 @@ export function blockEntries(view, showForm, blocks = blockTemplates(readCallout
     return blocks.map((block) => {
         const { label, icon } = block;
         if (block.blocks) return { label, submenu: blockEntries(view, showForm, block.blocks) };
+        if (block.mathTemplate) {
+            const enabled = mathTemplateText(view.state, block.mathTemplate) !== null;
+            return { label, enabled, run: () => insertMathTemplate(view, block.mathTemplate) };
+        }
         if (block.fields) return { label, keepOpen: true, run: () => showForm(countsForm({ ...block, action: "Insérer", run: (counts) => insertTemplate(view, block, counts) })) };
         // Une formule dans la ligne ne passe pas d'un paragraphe à l'autre.
         const enabled = !(block.inline && block.wrap && BLANK_LINE.test(selected));

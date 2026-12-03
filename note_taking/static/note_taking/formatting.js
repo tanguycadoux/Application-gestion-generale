@@ -31,7 +31,7 @@ function inCodeBlock(state, pos) {
 }
 
 /** Dans une formule `$…$` ou `$$…$$`, même pas encore fermée ; l'analyseur ne les connaît pas. */
-function inMath(state, pos) {
+export function inMath(state, pos) {
     const line = state.doc.lineAt(pos);
     let first = line;
     while (first.number > 1 && state.doc.line(first.number - 1).text.trim()) {
