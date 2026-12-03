@@ -955,11 +955,11 @@ class NoteBodyPageTests(TestCase):
 
         response = self.get("![Banc](images/banc.png){width=80%}")
 
+        # La largeur passe au cadre de l'image, qui porte son bouton « Télécharger » (#516).
         self.assertContains(
-            response,
-            f'<img loading="lazy" decoding="async" alt="Banc" src="{image.file.url}" style="width: 80%">',
-            html=True,
+            response, f'alt="Banc" src="{image.file.url}" style="width: 100%"'
         )
+        self.assertContains(response, 'style="width: 80%" data-note-image>')
 
     def test_image_inconnue_remplacee(self):
         response = self.get("![Banc](images/inconnue.png)")

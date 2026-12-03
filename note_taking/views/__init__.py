@@ -20,6 +20,7 @@ from .images import (
     ImageDetail,
     ImageList,
     delete_image,
+    download_image,
     image_capture,
     image_suggestions,
 )
@@ -58,6 +59,7 @@ __all__ = [
     "create_saved_search",
     "debug_note_json",
     "delete_image",
+    "download_image",
     "delete_note",
     "delete_saved_search",
     "edit_note",

@@ -53,6 +53,10 @@
     margin-inline: auto;
 }
 
+/* Image en base dans son cadre, qui porte le bouton « Télécharger » (#516) : le cadre
+   se place comme l'image (centré dans une figure), l'image le remplit. */
+.rendered-content [data-note-image] > img { display: block; }
+
 /* Tableaux encadrés, cellules comprises. */
 .rendered-content table {
     border: 1px solid;
