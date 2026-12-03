@@ -7,7 +7,6 @@ le balisage que pose le rendu, le nom de téléchargement et la réponse du serv
 import re
 import shutil
 import tempfile
-import unittest
 from html import unescape
 from urllib.parse import parse_qs, urlsplit
 
@@ -48,7 +47,6 @@ class RenderedImageTests(TestCase):
         self.a = Image.objects.create(name="banc.png", file="note_images/banc.png")
         self.b = Image.objects.create(name="schema.svg", file="note_images/schema.svg")
 
-    @unittest.expectedFailure
     def test_image_en_base_marquee(self):
         html = render_note_body("![Le banc](banc.png)")
 
@@ -57,7 +55,6 @@ class RenderedImageTests(TestCase):
         self.assertEqual(image["data-download-name"], "Le banc")
         self.assertIn("data-note-image", html)
 
-    @unittest.expectedFailure
     def test_bouton_de_telechargement(self):
         html = render_note_body("![Le banc](banc.png)")
 
@@ -72,17 +69,35 @@ class RenderedImageTests(TestCase):
         # Masqué à l'impression.
         self.assertIn("print:hidden", link)
 
-    @unittest.expectedFailure
     def test_passage_marque_aussi(self):
         html = render_passage(f"![Le banc](image:{self.a.pk})")
 
         self.assertEqual(images(html)[0]["data-image-id"], str(self.a.pk))
 
-    @unittest.expectedFailure
     def test_image_dans_sa_ligne_marquee(self):
         html = render_note_body("Voir ![banc](banc.png) ici.")
 
         self.assertEqual(images(html)[0]["data-image-id"], str(self.a.pk))
+
+    def test_largeur_portee_par_le_cadre(self):
+        html = render_note_body("![Le banc](banc.png){width=60%}")
+
+        self.assertEqual(images(html)[0]["style"], "width: 100%")
+        self.assertIn('style="width: 60%" data-note-image>', html)
+
+    def test_image_dans_un_lien_sans_bouton(self):
+        """Un lien « Télécharger » dans un lien serait du HTML invalide ; l'image suit
+        son lien."""
+        html = render_note_body("Voir [![banc](banc.png)](https://exemple.org) ici")
+
+        self.assertNotIn("data-image-id", html)
+        self.assertEqual(download_links(html), [])
+        self.assertEqual(
+            images(
+                render_note_body("Voir ![banc](banc.png) [lien](https://exemple.org)")
+            )[0]["data-image-id"],
+            str(self.a.pk),
+        )
 
     def test_image_manquante_sans_bouton(self):
         html = render_note_body("![Perdue](inconnue.png)")
@@ -113,44 +128,40 @@ class DownloadNameTests(TestCase):
 
     def names(self, body: str) -> list[str]:
         return [
-            image.get("data-download-name") for image in images(render_note_body(body))
+            image.get("data-download-name", "")
+            for image in images(render_note_body(body))
         ]
 
-    @unittest.expectedFailure
     def test_legende_simple(self):
         self.assertEqual(self.names("![Banc d'essai](a.png)"), ["Banc d'essai"])
 
-    @unittest.expectedFailure
     def test_legende_mise_en_forme_et_lien(self):
         self.assertEqual(
             self.names("![Banc **neuf** du [labo](https://x.org)](a.png)"),
             ["Banc neuf du labo"],
         )
 
-    @unittest.expectedFailure
     def test_sans_legende(self):
         """Le serveur prend alors le nom de l'image en base."""
         self.assertEqual(self.names("![](a.png)"), [""])
         self.assertEqual(self.names("Voir ![](a.png) ici"), [""])
 
-    @unittest.expectedFailure
     def test_figure_numerotee(self):
         self.assertEqual(
             self.names("![Avant](a.png)\n\n![Banc](b.png){#fig-banc}"),
             ["Avant", "Figure 1 - Banc"],
         )
 
-    @unittest.expectedFailure
     def test_figure_numerotee_sans_legende(self):
         self.assertEqual(self.names("![](a.png){#fig-banc}"), ["Figure 1"])
 
-    @unittest.expectedFailure
-    def test_figure_en_colonnes(self):
+    def test_colonnes_sans_identifiant(self):
+        """Sans `#fig-…`, comme dans Quarto, ce n'est pas une figure : le dernier
+        paragraphe est une case de la grille, pas une légende commune."""
         body = "::: {layout-ncol=2}\n![](a.png)\n\n![](b.png)\n\nMesures\n:::"
 
-        self.assertEqual(self.names(body), ["Mesures - 1", "Mesures - 2"])
+        self.assertEqual(self.names(body), ["", ""])
 
-    @unittest.expectedFailure
     def test_figure_en_colonnes_numerotee(self):
         body = (
             "![](c.png){#fig-avant}\n\n"
@@ -162,17 +173,10 @@ class DownloadNameTests(TestCase):
             ["Figure 1", "Figure 2 - Mesures - 1", "Figure 2 - Mesures - 2"],
         )
 
-    @unittest.expectedFailure
     def test_image_d_une_figure_en_colonnes_avec_sa_legende(self):
         body = "::: {#fig-duo layout-ncol=2}\n![Gauche](a.png)\n\n![](b.png)\n\nMesures\n:::"
 
         self.assertEqual(self.names(body), ["Gauche", "Figure 1 - Mesures - 2"])
-
-    @unittest.expectedFailure
-    def test_figure_en_colonnes_sans_legende_ni_numero(self):
-        body = "::: {layout-ncol=2}\n![](a.png)\n\n![](b.png)\n:::"
-
-        self.assertEqual(self.names(body), ["", ""])
 
 
 @override_settings(MEDIA_ROOT=MEDIA_ROOT)
@@ -197,7 +201,6 @@ class DownloadViewTests(TestCase):
         self.assertEqual(response.status_code, 200)
         return response["Content-Disposition"]
 
-    @unittest.expectedFailure
     def test_fichier_en_piece_jointe(self):
         response = self.get("Banc")
 
@@ -207,35 +210,30 @@ class DownloadViewTests(TestCase):
             response["Content-Disposition"], 'attachment; filename="Banc.png"'
         )
 
-    @unittest.expectedFailure
     def test_nom_avec_accents(self):
         self.assertEqual(
             self.disposition("Figure 2 - Mesure été"),
             "attachment; filename*=utf-8''Figure%202%20-%20Mesure%20%C3%A9t%C3%A9.png",
         )
 
-    @unittest.expectedFailure
     def test_caracteres_interdits_retires(self):
         self.assertEqual(
-            self.disposition('a\\b/c:d*e?f"g<h>i|j'),
-            'attachment; filename="abcdefghij.png"',
+            self.disposition('Banc : vue/générale? "neuf" <a|b> *\\'),
+            "attachment; filename*=utf-8''Banc%20vue%20g%C3%A9n%C3%A9rale%20neuf%20a%20b.png",
         )
 
-    @unittest.expectedFailure
     def test_espaces_reduits(self):
         self.assertEqual(
             self.disposition("  Banc \n  neuf  "),
             'attachment; filename="Banc neuf.png"',
         )
 
-    @unittest.expectedFailure
     def test_nom_tres_long_borne(self):
         disposition = self.disposition("x" * 500)
 
         filename = re.search(r'filename="([^"]*)"', disposition)[1]
         self.assertEqual(filename, "x" * 120 + ".png")
 
-    @unittest.expectedFailure
     def test_sans_nom_le_nom_en_base(self):
         for name in (None, "", "  ", "???"):
             with self.subTest(name=name):
@@ -243,11 +241,9 @@ class DownloadViewTests(TestCase):
                     self.disposition(name), 'attachment; filename="banc.png"'
                 )
 
-    @unittest.expectedFailure
     def test_image_inconnue(self):
         self.assertEqual(self.get(pk=999999).status_code, 404)
 
-    @unittest.expectedFailure
     def test_get_seulement(self):
         url = reverse("note_taking:download_image", args=[self.image.pk])
 
@@ -261,7 +257,6 @@ class ViewerOnNotePagesTests(TestCase):
         Image.objects.create(name="a.png", file="note_images/a.png")
         self.note = Note.objects.create(date="2025-11-24", body="# P\n![Banc](a.png)")
 
-    @unittest.expectedFailure
     def test_page_d_une_note(self):
         html = self.client.get(
             reverse("note_taking:note_detail", args=[self.note.date])

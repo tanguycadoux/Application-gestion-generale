@@ -12,5 +12,9 @@
     <script src="{% static 'note_taking/math.js' %}" defer></script>
     {# Bouton « Copier le chemin » des liens vers un fichier (#496). #}
     <script src="{% static 'note_taking/file_paths.js' %}" defer></script>
+    {# Images agrandies, zoomées et téléchargées (#516). #}
+    <script src="{% static 'note_taking/image_viewer.js' %}" defer></script>
 {% endblock extra_head %}
+
+{% block body_end %}{% include "note_taking/components/image_viewer.html" %}{% endblock body_end %}
 

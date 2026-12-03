@@ -86,5 +86,7 @@
     <template id="toast-template-success">{% toast_template "success" %}</template>
     <template id="toast-template-error">{% toast_template "error" %}</template>
     <script src="{% static 'core/toasts.js' %}" defer></script>
+    {# Fin de page propre à une app : une fenêtre <dialog> partagée par ses pages (#516). #}
+    {% block body_end %}{% endblock body_end %}
 </body>
 </html>
