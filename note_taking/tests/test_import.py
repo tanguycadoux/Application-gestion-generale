@@ -1,6 +1,5 @@
 """Tests de l'import unifié : notes qmd, images et archives de l'export (#114)."""
 
-import base64
 import io
 import shutil
 import tempfile
@@ -14,6 +13,7 @@ from images.models import Image
 from images.services import import_image
 from images.tests.files import image_file, png
 from note_taking.models import Note
+from note_taking.tests.imported import keep_imported
 
 MEDIA_ROOT = tempfile.mkdtemp()
 
@@ -307,15 +307,8 @@ class ImportedVersionChoiceTests(TestCase):
             {"import_files": [qmd_file("2025-11-24", body)]},
         )
 
-    def keep(self, body="# P\nVersion archive", version=None, **headers):
-        return self.client.post(
-            reverse("note_taking:keep_imported_version", args=[self.note.date]),
-            {
-                "body": base64.b64encode(body.encode()).decode(),
-                "version": version or self.note.updated.isoformat(),
-            },
-            headers=headers,
-        )
+    def keep(self, body="# P\nVersion archive", version="", **headers):
+        return keep_imported(self.client, self.note, body, version, **headers)
 
     def test_compte_rendu_montre_les_deux_versions_et_le_choix(self):
         response = self.report()
