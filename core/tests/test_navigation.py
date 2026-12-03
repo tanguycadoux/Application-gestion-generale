@@ -1,7 +1,6 @@
 """Menu commun aux apps, repliable en icônes (#232)."""
 
 import re
-import unittest
 
 from django.templatetags.static import static
 from django.test import TestCase
@@ -70,7 +69,6 @@ class NavigationTests(TestCase):
         self.assertEqual(section.items[0].url_name, "core:projects")
 
 
-@unittest.expectedFailure
 class NarrowScreenTests(TestCase):
     """Sous 640 px (`sm`), le menu laisse toute la largeur au contenu : un bouton
     de l'en-tête l'ouvre par-dessus (#513). Le comportement (Échap, clic hors du
@@ -80,7 +78,9 @@ class NarrowScreenTests(TestCase):
         self.html = self.client.get("/").content.decode()
 
     def tag(self, pattern: str) -> str:
-        return re.search(pattern, self.html).group()
+        match = re.search(pattern, self.html)
+        assert match, pattern
+        return match.group()
 
     def test_bouton_d_ouverture_dans_l_en_tete(self):
         header = re.search(r"<header .*?</header>", self.html, re.S).group()

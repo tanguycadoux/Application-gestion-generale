@@ -105,7 +105,8 @@ class SaveInHeaderTests(TestCase):
             ),
             page_header(html),
         )
-        self.assertNotIn("col-start-2", html)
+        # Plus de bouton en seconde colonne de la grille du formulaire.
+        self.assertNotIn("col-start-2", html.split(f'<form id="{form_id}"', 1)[1])
 
     def test_nouvelle_note(self):
         html = self.client.get(reverse("note_taking:new_note")).content.decode()
