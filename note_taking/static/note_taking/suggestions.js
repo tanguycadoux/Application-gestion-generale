@@ -2,7 +2,9 @@
 //   `# `        -> les projets ;
 //   `## ` ...   -> les niveaux du chemin, sous le projet et les titres déjà écrits ;
 //   `![`        -> les images, avec leur vignette (insère `![](images/nom)`) ;
-//   `](`        -> les notes, les plus récentes d'abord (insère `AAAA-MM-JJ`, #206).
+//   `](`        -> les notes, les plus récentes d'abord (insère `AAAA-MM-JJ`, #206) ;
+//   `\`         -> dans une formule seulement, les commandes LaTeX courantes, avec leur
+//                  rendu à côté ; un modèle s'insère avec ses champs (#520).
 // Les listes viennent des vues JSON de #90 (adresses sur le formulaire) ; rien n'est
 // créé ici : un nom nouveau se tape tel quel et se crée à l'enregistrement.
 import {
@@ -10,10 +12,15 @@ import {
     autocompletion,
     completionStatus,
     moveCompletionSelection,
+    nextSnippetField,
+    prevSnippetField,
     selectedCompletion,
+    snippetCompletion,
 } from "@codemirror/autocomplete";
 import { EditorSelection, EditorState, Prec } from "@codemirror/state";
 import { keymap } from "@codemirror/view";
+import { inMath } from "./formatting.js";
+import { MATH_COMMANDS, mathSnippet } from "./math_templates.js";
 import { readHeadings } from "./outline.js";
 
 const IMAGE_TRIGGER = /!\[([^\]\n]*)$/;
@@ -205,6 +212,35 @@ function noteSource(urls) {
     };
 }
 
+// Une commande LaTeX en cours d'écriture, `\` compris.
+const LATEX_COMMAND = /\\[A-Za-z]*$/;
+const LATEX_OPTIONS = MATH_COMMANDS.map((command) => {
+    const options = { label: command.label, detail: command.detail, tex: command.template ?? command.label, type: "latex" };
+    return command.template ? snippetCompletion(mathSnippet(command.template), options) : options;
+});
+
+/** Après `\`, dans une formule seulement : les commandes, un modèle avec ses champs. */
+function latexSource(context) {
+    const before = context.matchBefore(LATEX_COMMAND);
+    if (!before || !inMath(context.state, context.pos)) return null;
+    // `\\` est un retour à la ligne, pas le début d'une commande.
+    if (context.state.sliceDoc(before.from - 1, before.from) === "\\") return null;
+    return { from: before.from, options: LATEX_OPTIONS, validFor: /^\\[A-Za-z]*$/ };
+}
+
+/** Le rendu d'une commande à côté de sa suggestion, champs vides en carrés. */
+function mathPreview(completion) {
+    if (!completion.tex) return null;
+    const span = document.createElement("span");
+    span.className = "mr-2 inline-block min-w-10 text-center";
+    span.setAttribute("aria-hidden", "true");
+    const tex = completion.tex.replaceAll("${}", "\\square");
+    // Celui de la page (math.js, avec siunitx, #519), sinon KaTeX seul.
+    if (window.NoteMath) window.NoteMath.render(tex, span, false);
+    else if (window.katex) window.katex.render(tex, span, { throwOnError: false });
+    return span;
+}
+
 function thumbnail(completion) {
     if (!completion.thumbnail) return null;
     const img = document.createElement("img");
@@ -227,16 +263,24 @@ function acceptWithTab(view) {
 export function suggestions(urls) {
     return [
         EditorState.phrases.of(phrases),
-        Prec.highest(keymap.of([{ key: "Tab", run: acceptWithTab }])),
+        // Tab : la suggestion, puis le champ suivant d'un modèle (#520), avant les listes
+        // (lists.js), qui changeraient le niveau de l'élément.
+        Prec.highest(keymap.of([
+            { key: "Tab", run: acceptWithTab },
+            { key: "Tab", run: nextSnippetField, shift: prevSnippetField },
+        ])),
         autocompletion({
-            override: [titleSource(urls), imageSource(urls), noteSource(urls)],
+            override: [titleSource(urls), imageSource(urls), noteSource(urls), latexSource],
             // Rien n'est choisi tant qu'on n'a pas pris les flèches : Entrée écrit un
             // nom nouveau en passant à la ligne, sans accepter une suggestion.
             selectOnOpen: false,
             // Tab juste après l'ouverture de la liste doit déjà compléter.
             interactionDelay: 0,
             icons: false,
-            addToOptions: [{ render: thumbnail, position: 10 }],
+            addToOptions: [
+                { render: thumbnail, position: 10 },
+                { render: mathPreview, position: 20 },
+            ],
         }),
     ];
 }

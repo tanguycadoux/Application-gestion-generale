@@ -89,15 +89,12 @@ document.body.innerHTML = '<pre id="out">' + JSON.stringify(result).replace(/&/g
 
 @unittest.skipUnless(headless_chrome.is_available(), "Chrome absent")
 class MathTemplatesTests(SimpleTestCase):
-    @unittest.expectedFailure
     def test_liste_des_modeles(self):
         self.assertEqual(run_in_chrome()["templates"], TEMPLATES)
 
-    @unittest.expectedFailure
     def test_equations_alignees_en_bloc(self):
         self.assertEqual(run_in_chrome()["display"], ["Équations alignées"])
 
-    @unittest.expectedFailure
     def test_chaque_modele_rendu_par_katex(self):
         result = run_in_chrome()
 
@@ -107,33 +104,30 @@ class MathTemplatesTests(SimpleTestCase):
             with self.subTest(label=label):
                 self.assertTrue(ok)
 
-    @unittest.expectedFailure
-    def test_dans_une_formule_tel_quel(self):
-        self.assertEqual(run_in_chrome()["inFormula"], r"\frac{${}}{${}}")
+    def test_dans_une_formule_suivi_d_un_arret_final(self):
+        """L'arrêt final : Maj+Tab revient du dernier champ (`snippet` oublie le modèle
+        en y entrant), et le curseur finit après le modèle."""
+        self.assertEqual(run_in_chrome()["inFormula"], r"\frac{${}}{${}}${}")
 
-    @unittest.expectedFailure
     def test_selection_dans_le_premier_champ(self):
         """`a+b` sélectionné, Fraction : `\\frac{a+b}{¦}`, le curseur au dénominateur."""
-        self.assertEqual(run_in_chrome()["selected"], r"\frac{a+b}{${}}")
+        self.assertEqual(run_in_chrome()["selected"], r"\frac{a+b}{${}}${}")
 
-    @unittest.expectedFailure
     def test_hors_formule_entoure_de_dollars(self):
         result = run_in_chrome()
 
-        self.assertEqual(result["outside"], r"$\frac{${}}{${}}$")
-        self.assertEqual(result["outsideSelected"], r"$\vec{u}$")
+        self.assertEqual(result["outside"], r"$\frac{${}}{${}}$${}")
+        self.assertEqual(result["outsideSelected"], r"$\vec{u}$${}")
         self.assertEqual(
             result["outsideDisplay"],
-            "$$\n" + r"\begin{aligned} ${} \end{aligned}" + "\n$$",
+            "$$\n" + r"\begin{aligned} ${} \end{aligned}" + "\n$$${}",
         )
 
-    @unittest.expectedFailure
     def test_selection_illisible_pour_les_champs(self):
         """`${` ou `#{` ouvrent un champ de `snippet` : pas de modèle sur une telle
         sélection."""
         self.assertEqual(run_in_chrome()["unreadable"], [None, None])
 
-    @unittest.expectedFailure
     def test_commandes_suggerees(self):
         commands = run_in_chrome()["commands"]
 
@@ -152,7 +146,6 @@ class MathTemplatesTests(SimpleTestCase):
             with self.subTest(label=label):
                 self.assertIn(label, commands)
 
-    @unittest.expectedFailure
     def test_chaque_commande_rendue_par_katex(self):
         result = run_in_chrome()
 
@@ -169,12 +162,10 @@ class MathTemplatesWiringTests(SimpleTestCase):
     def read(self, name: str) -> str:
         return (STATIC_DIR / name).read_text(encoding="utf-8")
 
-    @unittest.expectedFailure
     def test_module_sans_import(self):
         """Testé seul dans Chrome : aucun import."""
         self.assertNotRegex(self.read("math_templates.js"), r"^\s*import\b")
 
-    @unittest.expectedFailure
     def test_sous_menu_modeles_de_la_formule(self):
         script = self.read("block_templates.js")
 
@@ -185,7 +176,6 @@ class MathTemplatesWiringTests(SimpleTestCase):
             r"import \{[^}]*\bsnippet\b[^}]*\} from \"@codemirror/autocomplete\"",
         )
 
-    @unittest.expectedFailure
     def test_suggestions_apres_barre_oblique_dans_une_formule(self):
         script = self.read("suggestions.js")
 
@@ -193,7 +183,6 @@ class MathTemplatesWiringTests(SimpleTestCase):
         self.assertIn("inMath(", script)
         self.assertIn("snippetCompletion", script)
 
-    @unittest.expectedFailure
     def test_tab_passe_au_champ_suivant_avant_les_listes(self):
         """Dans un élément de liste, Tab irait au niveau suivant : les champs d'abord."""
         script = self.read("suggestions.js")
