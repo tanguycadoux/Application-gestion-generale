@@ -1,8 +1,10 @@
-"""Tests des vues d'import, de mise à jour et d'édition des notes."""
+"""Tests des vues d'import depuis la page d'une note, de mise à jour et d'édition
+des notes."""
 
 import re
 import shutil
 import tempfile
+import unittest
 
 from django.contrib.messages import get_messages
 from django.core.files.uploadedfile import SimpleUploadedFile
@@ -41,62 +43,99 @@ class ViewTestCase(TestCase):
         return [level for level, _ in self.messages(response)]
 
 
-class UpdateSourceFileViewTests(ViewTestCase):
+class ImportNoteFileViewTests(ViewTestCase):
+    """Importer le fichier d'une note depuis sa page (#134) : le même compte rendu
+    que l'import en lot, jamais un remplacement sans confirmation."""
+
     def setUp(self):
-        self.note = Note.objects.create(date="2025-11-24", body=HEADER + "# P\nx")
-        self.url = reverse("note_taking:update_source_file", args=[self.note.date])
+        self.note = Note.objects.create(date="2025-11-24", body="# P\nx")
 
-    def test_mise_a_jour_reussie(self):
-        response = self.client.post(
-            self.url,
-            {"note_update_source_file": qmd_file("2025-11-24.qmd", HEADER + "# P\ny")},
-        )
+    @property
+    def url(self) -> str:
+        return reverse("note_taking:import_note_file", args=[self.note.date])
 
+    def post(self, *files, **extra):
+        data = {"import_file": files[0]} if files else {}
+        return self.client.post(self.url, data, **extra)
+
+    @unittest.expectedFailure
+    def test_fichier_different_propose_dans_le_compte_rendu(self):
+        response = self.post(qmd_file("2025-11-24.qmd", HEADER + "# P\ny"))
+
+        self.assertContains(response, "Compte rendu de l")
+        self.assertContains(response, "Notes déjà en base, différentes du fichier (1)")
+        self.assertContains(response, "Garder la version importée")
         self.note.refresh_from_db()
-        self.assertEqual(self.note.body, "# P\ny")
-        self.assertEqual(self.levels(response), ["success"])
+        self.assertEqual(self.note.body, "# P\nx")
 
+    @unittest.expectedFailure
+    def test_fichier_identique(self):
+        response = self.post(qmd_file("2025-11-24.qmd", HEADER + "# P\nx"))
+
+        self.assertContains(response, "Notes identiques, déjà en base (1)")
+
+    @unittest.expectedFailure
     def test_sans_fichier(self):
-        response = self.client.post(self.url)
+        response = self.post()
 
+        self.assertRedirects(
+            response, reverse("note_taking:note_detail", args=[self.note.date])
+        )
         self.assertEqual(self.levels(response), ["error"])
 
-    def test_fichier_en_erreur(self):
-        response = self.client.post(
-            self.url,
-            {"note_update_source_file": qmd_file("2025-11-25.qmd", HEADER)},
+    @unittest.expectedFailure
+    def test_fichier_d_une_autre_note_refuse(self):
+        response = self.post(
+            qmd_file("2025-11-25.qmd", "---\ndate: 2025-11-25\n---\nz")
         )
 
-        self.note.refresh_from_db()
-        self.assertEqual(self.note.body, HEADER + "# P\nx")
+        self.assertRedirects(
+            response, reverse("note_taking:note_detail", args=[self.note.date])
+        )
+        [(level, message)] = self.messages(response)
+        self.assertEqual(level, "error")
+        self.assertIn("2025-11-24.qmd", message)
+        self.assertFalse(Note.objects.filter(date="2025-11-25").exists())
+
+    @unittest.expectedFailure
+    def test_fichier_qui_n_est_pas_une_note_refuse(self):
+        response = self.post(image_file("2025-11-24.png"))
+
         self.assertEqual(self.levels(response), ["error"])
 
+    @unittest.expectedFailure
     def test_note_inexistante(self):
         response = self.client.post(
-            reverse("note_taking:update_source_file", args=["2000-01-01"])
+            reverse("note_taking:import_note_file", args=["2000-01-01"])
         )
 
         self.assertEqual(response.status_code, 404)
 
+    @unittest.expectedFailure
     def test_get_refuse(self):
-        """#219 : la mise à jour n'accepte qu'un POST."""
         response = self.client.get(self.url)
 
         self.assertEqual(response.status_code, 405)
 
-    def test_retour_sur_la_page_de_la_note(self):
-        """#219 : la redirection ne dépend pas de l'en-tête Referer."""
-        response = self.client.post(
-            self.url,
-            {"note_update_source_file": qmd_file("2025-11-24.qmd", HEADER + "# P\ny")},
-            HTTP_REFERER="https://exemple.org/",
-        )
+    @unittest.expectedFailure
+    def test_bouton_importer_sur_la_page_de_la_note(self):
+        html = self.client.get(
+            reverse("note_taking:note_detail", args=[self.note.date])
+        ).content.decode()
 
-        self.assertRedirects(
-            response,
-            reverse("note_taking:note_detail", args=[self.note.date]),
-            fetch_redirect_response=False,
+        self.assertIn(f'action="{self.url}"', html)
+        self.assertIn('enctype="multipart/form-data"', html)
+        self.assertRegex(
+            html, r'<input type="file" name="import_file"[^>]* accept=".qmd"'
         )
+        self.assertIn('aria-label="Importer le fichier de la note"', html)
+
+    @unittest.expectedFailure
+    def test_ancienne_adresse_du_fichier_source_retiree(self):
+        from django.urls import NoReverseMatch
+
+        with self.assertRaises(NoReverseMatch):
+            reverse("note_taking:update_source_file", args=[self.note.date])
 
 
 class NoteFormViewTests(ViewTestCase):

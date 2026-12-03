@@ -8,7 +8,6 @@ import shutil
 import tempfile
 
 from django.contrib.messages import get_messages
-from django.core.files.uploadedfile import SimpleUploadedFile
 from django.test import TestCase, override_settings
 from django.urls import reverse
 
@@ -16,6 +15,7 @@ from core.models import Project
 from images.services import import_image
 from images.tests.files import image_file
 from note_taking.models import Note
+from note_taking.tests.imported import keep_imported
 from todolist.models import Task
 
 MEDIA_ROOT = tempfile.mkdtemp()
@@ -118,19 +118,14 @@ class ActionMessagesTests(TestCase):
         self.assertEqual(len(messages), 1)
         self.assertIn("n'a pas pu être traité", messages[0])
 
-    def test_note_modifiee_par_son_fichier_source(self):
+    def test_version_importee_gardee(self):
         note = Note.objects.create(date="2025-11-24", body="# P\nx")
-        file = SimpleUploadedFile(
-            "2025-11-24.qmd", b"---\ndate: 2025-11-24\n---\n# P\ny"
-        )
+
+        response = keep_imported(self.client, note, "# P\ny")
 
         self.assertEqual(
-            self.post(
-                "note_taking:update_source_file",
-                note.date,
-                data={"note_update_source_file": file},
-            ),
-            ["La note du 24 novembre 2025 est modifiée."],
+            self.messages(response),
+            ["La note du 24 novembre 2025 : la version importée est gardée."],
         )
 
     def test_note_supprimee(self):

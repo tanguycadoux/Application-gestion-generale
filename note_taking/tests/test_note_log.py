@@ -16,6 +16,7 @@ from note_taking.models import Note
 from note_taking.quick_capture import capture
 from note_taking.renaming import located, rename_project_titles, rename_titles
 from note_taking.services import process_passages
+from note_taking.tests.imported import keep_imported
 
 DAY = "2025-11-24"
 QMD = "---\ndate: {}\n---\n\n# P\nx"
@@ -85,13 +86,10 @@ class NoteLogTests(TestCase):
             date="2025-11-26",
         )
 
-    def test_fichier_source(self):
-        file = SimpleUploadedFile(f"{DAY}.qmd", QMD.format(DAY).encode())
-        url = reverse("note_taking:update_source_file", args=[DAY])
-
+    def test_version_importee_gardee(self):
         self.assertSource(
-            "source_file",
-            lambda: self.client.post(url, {"note_update_source_file": file}),
+            "import",
+            lambda: keep_imported(self.client, self.note, "# P\nimportée"),
         )
 
     def test_renommage_de_chemin(self):

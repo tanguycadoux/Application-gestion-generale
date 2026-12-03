@@ -13,6 +13,7 @@ from django.urls import reverse
 from note_taking.models import Note
 from note_taking.qmd.parser import parse_note
 from note_taking.services import process_passages
+from note_taking.tests.imported import keep_imported
 
 
 def warnings(raw: str) -> list[str]:
@@ -171,16 +172,10 @@ class SkippedLevelMessagesTests(TestCase):
         self.assertEqual(messages[0], "La note du 24 novembre 2025 est modifiée.")
         self.assertIn("saute un niveau", messages[1])
 
-    def test_remplacement_par_le_fichier_source(self):
+    def test_version_importee_gardee(self):
         note = Note.objects.create(date="2025-11-24", body="# A\nx")
-        file = SimpleUploadedFile(
-            "2025-11-24.qmd", b"---\ndate: 2025-11-24\n---\n# A\n### B\ny"
-        )
 
-        response = self.client.post(
-            reverse("note_taking:update_source_file", args=[note.date]),
-            {"note_update_source_file": file},
-        )
+        response = keep_imported(self.client, note, "# A\n### B\ny")
 
         self.assertIn("saute un niveau", self.messages(response)[1])
 

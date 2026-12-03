@@ -11,6 +11,7 @@ from django.urls import reverse
 from core.models import Project, Section
 from note_taking.models import Note
 from note_taking.services import process_passages
+from note_taking.tests.imported import keep_imported
 from todolist.models import Task
 
 BODY = "# P\n::: {.metadata}\ntodo: true\n:::\n- Première\n- Seconde"
@@ -111,17 +112,11 @@ class RedirectAfterSaveTests(TestCase):
             response, reverse("note_taking:note_detail", args=[note.date])
         )
 
-    def test_remplacement_par_le_fichier_source(self):
+    def test_version_importee_gardee(self):
         note = Note.objects.create(date="2025-11-24", body="# P\ntexte")
         process_passages(note)
-        file = SimpleUploadedFile(
-            "2025-11-24.qmd", f"---\ndate: 2025-11-24\n---\n{BODY}".encode()
-        )
 
-        response = self.client.post(
-            reverse("note_taking:update_source_file", args=[note.date]),
-            {"note_update_source_file": file},
-        )
+        response = keep_imported(self.client, note, BODY)
 
         self.assertRedirects(response, review_url("2025-11-24"))
 
