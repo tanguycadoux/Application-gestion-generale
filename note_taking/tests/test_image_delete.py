@@ -83,7 +83,8 @@ class ImageDeleteTests(TestCase):
         )
         self.assertIn('popovertarget="delete-image"', html)
         self.assertIn("Supprimer définitivement l'image\u00a0?", html)
-        self.assertNotRegex(html, r"<button[^>]*disabled")
+        # L'attribut, pas une classe `disabled:…`.
+        self.assertNotRegex(html, r"<button[^>]*\sdisabled(?=[\s>])")
 
     def test_bouton_desactive_avec_la_raison_si_l_image_est_utilisee(self):
         self.use("2025-11-24")
@@ -91,7 +92,7 @@ class ImageDeleteTests(TestCase):
 
         html = self.detail()
 
-        self.assertRegex(html, r"<button[^>]*disabled")
+        self.assertRegex(html, r"<button[^>]*\sdisabled(?=[\s>])")
         self.assertIn("utilisée par 2 notes", html)
 
     def test_confirmation_sans_script(self):

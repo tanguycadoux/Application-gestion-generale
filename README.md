@@ -379,6 +379,8 @@ Au moment de l'analyse, le chemin est remplacé par une référence vers l'image
 
 Une image **seule dans son paragraphe**, avec un texte entre crochets, est une figure : ce texte s'affiche dessous, en légende (#422). La légende n'est numérotée (« Figure 1: ») qu'avec un identifiant `{#fig-…}`. `{fig-alt="…"}` donne un texte alternatif différent de la légende. Une image au milieu d'un texte, ou sans texte entre crochets, n'a pas de légende.
 
+**Agrandir et télécharger** (#516) : un clic sur une image d'une note (ou Entrée, au clavier) l'ouvre en grand, avec sa légende. On y zoome à la molette, en pinçant, avec les boutons + et − (de « ajusté » à 800 %), « Ajuster » et « 100 % », ou d'un double-clic ; on s'y déplace en glissant ; ← et → passent à l'image précédente ou suivante de la note ; Échap, × ou un clic sur le fond ferment. Le bouton « Télécharger », dans le coin de l'image au survol et dans la fenêtre, donne le fichier sous le nom de sa légende : « Figure 2 - Légende.png » pour une figure numérotée, « Légende - 1.png » pour une image d'une figure en colonnes, et le nom de l'image en base sans légende.
+
 Une image désignée par une adresse externe (`![Légende](https://…)`) n'est pas une image importée : elle ne bloque pas l'analyse, et elle n'est pas chargée. Elle s'affiche comme un lien vers son adresse, avec sa légende pour texte, pour que le navigateur ne contacte aucun serveur tiers (#220), quelle que soit la façon de l'écrire, HTML compris (#458).
 
 Les images sont gérées par l'app `images` (modèle `Image`) ; leurs pages restent dans la prise de notes. Une image a un nom (son nom de fichier d'origine, unique), un fichier affiché et, pour les images créées dans l'application à terme, un fichier source éditable. Son format (vectoriel ou matriciel) se déduit du fichier, et son origine (importée ou créée dans l'application) de la présence d'une source.
@@ -481,6 +483,7 @@ Milestones terminés :
 | M29 · Édition : conflits et confort | différences de la version enregistrée entre-temps montrées dans l'encadré de conflit, sous leur titre ; fusion automatique quand les modifications ne se recouvrent pas ; paires et `$` autour d'une sélection, formules comprises ; menus, boutons et plan qui ne se copient plus avec le contenu |
 | M28 · Rendu des notes (suite) | bloc de code délimité sous un élément de liste, listes et code d'une citation, titre collé à un élément rendu hors de la liste ; « Copier le chemin » d'un lien vers un fichier local ou réseau ; regroupement proposé des titres répétés d'une note |
 | M26 · Éditeur : tableaux et mise en forme | paires fermées toutes seules, Ctrl+B / I / U et souligné au rendu ; lignes, colonnes et dimensions d'un tableau au clic droit ; tableau édité dans une fenêtre à part, retour à la ligne rétabli dans l'éditeur ; élément qui suit une sous-liste rendu à son niveau |
+| M22 · Import et export (suite) | réimport d'une note déjà en base : les deux versions comparées, avec leurs différences, et la version importée gardée sur demande ; import du fichier d'une note depuis sa page, avec le même compte rendu |
 
 Évolutions planifiées, dans l'ordre :
 
@@ -488,6 +491,5 @@ Milestones terminés :
 |---|---|
 | M30 · Affichage : petits écrans et images | menu latéral qui laisse sa place au contenu sous 600 px, « + N autres » entier dans le calendrier sous Firefox ; image d'une note agrandie au clic, zoomable et téléchargée sous le nom de sa légende |
 | M31 · Éditeur : formules et tableaux | modèles LaTeX à insérer avec champs à remplir, grandeurs et unités à la manière de siunitx ; pastilles pour voir le rendu d'une formule en bloc au survol et ouvrir la fenêtre d'édition d'un tableau |
-| M22 · Import et export (suite) | import depuis la page d'une note, choix de la version à garder au réimport |
 | M17 · Éditeur d'images | création et modification d'images vectorielles et matricielles, renommage d'une image dans les notes, import depuis la liste, suppression des images inutilisées |
 | M18 · Assistant local | IA optionnelle et 100 % locale : résumé d'un projet et de la semaine, questions sur les notes, correction orthographique, tâches suggérées |

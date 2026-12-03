@@ -13,6 +13,7 @@ from .headings import (
     heading_texts,
     shift_heading,
 )
+from .image_viewer import mark_note_images
 from .images import (
     remote_images_as_links,
     resolve_image_paths,
@@ -40,7 +41,7 @@ def render_passage(content: str, heading_prefix: str = "") -> str:
     )
     if heading_prefix:
         html = add_heading_ids(html, heading_prefix)
-    return finish_links(html, heading_prefix)
+    return mark_note_images(finish_links(html, heading_prefix))
 
 
 def render_note_body(body: str, heading_ids: bool = False) -> str:
@@ -60,7 +61,9 @@ def render_note_body(body: str, heading_ids: bool = False) -> str:
         render_markdown(remote_images_as_links(resolve_image_paths(body)))
     )
     html = HEADING_TAG_REGEX.sub(shift_heading, html)
-    return finish_links(add_heading_ids(html) if heading_ids else html)
+    html = finish_links(add_heading_ids(html) if heading_ids else html)
+    # En dernier : le bouton « Télécharger » n'est pas un lien de la note (#516).
+    return mark_note_images(html)
 
 
 ID_REGEX = re.compile(r'(\bid="|\bhref="#)([^"]+)"')

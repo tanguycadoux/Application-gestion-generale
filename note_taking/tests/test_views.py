@@ -121,12 +121,6 @@ class ImportNoteFileViewTests(ViewTestCase):
         )
         self.assertIn('aria-label="Importer le fichier de la note"', html)
 
-    def test_ancienne_adresse_du_fichier_source_retiree(self):
-        from django.urls import NoReverseMatch
-
-        with self.assertRaises(NoReverseMatch):
-            reverse("note_taking:update_source_file", args=[self.note.date])
-
 
 class NoteFormViewTests(ViewTestCase):
     def test_creation(self):

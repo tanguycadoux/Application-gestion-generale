@@ -2,7 +2,7 @@
 l'éditeur (#90) et image collée ou déposée (#196)."""
 
 from django.contrib import messages
-from django.http import JsonResponse
+from django.http import FileResponse, JsonResponse
 from django.shortcuts import get_object_or_404, redirect
 from django.views.decorators.http import require_GET, require_POST
 from django.views.generic import DetailView, ListView
@@ -12,6 +12,7 @@ from core.suggestions import rank_by_name
 from images.exceptions import ImageError
 from images.models import Image
 from images.services import delete_image as delete_image_service
+from images.services import download_filename
 
 from ..captures import import_capture
 from ..models import Note
@@ -101,4 +102,16 @@ def image_capture(request):
             "url": image.file.url,
         },
         status=201,
+    )
+
+
+@require_GET
+def download_image(request, pk: int):
+    """Le fichier d'une image en pièce jointe, sous le nom de sa légende (#516) :
+    `?name=`, calculé au rendu de la note, nettoyé ici."""
+    image = get_object_or_404(Image, pk=pk)
+    return FileResponse(
+        image.file.open("rb"),
+        as_attachment=True,
+        filename=download_filename(image, request.GET.get("name", "")),
     )
