@@ -85,34 +85,27 @@ class RenderedImageTests(TestCase):
         self.assertEqual(images(html)[0]["style"], "width: 100%")
         self.assertIn('style="width: 60%" data-note-image>', html)
 
-    def test_image_dans_un_lien_sans_bouton(self):
-        """Un lien « Télécharger » dans un lien serait du HTML invalide ; l'image suit
-        son lien."""
-        html = render_note_body("Voir [![banc](banc.png)](https://exemple.org) ici")
+    def test_sans_bouton_hors_des_images_en_base(self):
+        """Image manquante, distante (rendue en lien), ou dans un lien : un lien
+        « Télécharger » dans un lien serait du HTML invalide, l'image suit son lien."""
+        for body in (
+            "![Perdue](inconnue.png)",
+            "![Ailleurs](https://exemple.org/a.png)",
+            "Voir [![banc](banc.png)](https://exemple.org) ici",
+        ):
+            with self.subTest(body=body):
+                html = render_note_body(body)
 
-        self.assertNotIn("data-image-id", html)
-        self.assertEqual(download_links(html), [])
-        self.assertEqual(
-            images(
-                render_note_body("Voir ![banc](banc.png) [lien](https://exemple.org)")
-            )[0]["data-image-id"],
-            str(self.a.pk),
-        )
+                self.assertNotIn("data-image-id", html)
+                self.assertEqual(download_links(html), [])
 
-    def test_image_manquante_sans_bouton(self):
-        html = render_note_body("![Perdue](inconnue.png)")
+    def test_image_suivie_d_un_lien_marquee(self):
+        html = render_note_body("Voir ![banc](banc.png) [lien](https://exemple.org)")
 
-        self.assertNotIn("data-image-id", html)
-        self.assertEqual(download_links(html), [])
+        self.assertEqual(images(html)[0]["data-image-id"], str(self.a.pk))
 
-    def test_image_distante_sans_bouton(self):
-        html = render_note_body("![Ailleurs](https://exemple.org/a.png)")
-
-        self.assertNotIn("data-image-id", html)
-        self.assertEqual(download_links(html), [])
-
-    def test_nom_d_une_image_de_la_note_dans_la_legende(self):
-        """Une légende peut contenir `<img` dans son texte : seules les balises comptent."""
+    def test_balise_img_ecrite_en_code_ignoree(self):
+        """`<img>` écrit dans du code est du texte : seules les vraies balises comptent."""
         html = render_note_body("Écrire `<img>` puis\n\n![Le banc](banc.png)")
 
         self.assertEqual(len(images(html)), 1)

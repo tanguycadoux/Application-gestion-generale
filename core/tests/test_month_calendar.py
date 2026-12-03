@@ -156,19 +156,13 @@ class CellHeightTests(TestCase):
         day_flags = {k: options.pop(k) for k in ("is_today",) if k in options}
         return calendar_cell_classes(self.day(**day_flags), **options).split()
 
-    def test_pas_de_hauteur_en_pourcentage(self):
+    def test_hauteur_naturelle_et_cadre_sur_toute_la_cellule(self):
         for options in ({}, {"inactive": True}, {"clickable": False}):
             with self.subTest(**options):
                 classes = self.classes(**options)
 
                 self.assertNotIn("h-full", classes)
                 self.assertIn("min-h-24", classes)
-
-    def test_cadre_trace_sur_toute_la_cellule(self):
-        for options in ({}, {"inactive": True}, {"clickable": False}):
-            with self.subTest(**options):
-                classes = self.classes(**options)
-
                 self.assertIn("before:absolute", classes)
                 self.assertIn("before:inset-0", classes)
                 # La case n'est pas le bloc de référence du cadre : la cellule l'est.
