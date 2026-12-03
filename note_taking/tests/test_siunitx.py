@@ -101,7 +101,6 @@ document.body.innerHTML = '<pre id="out">' + JSON.stringify(result).replace(/&/g
 
 @unittest.skipUnless(headless_chrome.is_available(), "Chrome absent")
 class SiunitxExpansionTests(SimpleTestCase):
-    @unittest.expectedFailure
     def test_developpements(self):
         expanded = run_in_chrome()["expanded"]
 
@@ -109,7 +108,6 @@ class SiunitxExpansionTests(SimpleTestCase):
             with self.subTest(tex=tex):
                 self.assertEqual(expanded[tex], expected)
 
-    @unittest.expectedFailure
     def test_commandes_inconnues_ou_mal_formees_laissees(self):
         expanded = run_in_chrome()["expanded"]
 
@@ -117,7 +115,6 @@ class SiunitxExpansionTests(SimpleTestCase):
             with self.subTest(tex=tex):
                 self.assertEqual(expanded[tex], tex)
 
-    @unittest.expectedFailure
     def test_rendu_sans_rouge_ni_erreur(self):
         result = run_in_chrome()
 
@@ -126,7 +123,6 @@ class SiunitxExpansionTests(SimpleTestCase):
                 self.assertFalse(result["red"][tex])
                 self.assertFalse(result["errors"][tex])
 
-    @unittest.expectedFailure
     def test_mal_formee_en_rouge(self):
         """Sans bloquer les autres formules : chacune est rendue à part."""
         red = run_in_chrome()["red"]
@@ -135,14 +131,12 @@ class SiunitxExpansionTests(SimpleTestCase):
             with self.subTest(tex=tex):
                 self.assertTrue(red[tex])
 
-    @unittest.expectedFailure
     def test_micro_sans_avertissement(self):
         """µ droit : KaTeX n'en a pas dans ses polices, la police du système le donne."""
         self.assertEqual(run_in_chrome()["warnings"], [])
 
 
 class SiunitxPagesTests(TestCase):
-    @unittest.expectedFailure
     def test_charge_avant_le_rendu_des_formules(self):
         note = Note.objects.create(date="2025-11-24", body="# P\n$\\qty{1}{m}$")
 
@@ -155,7 +149,6 @@ class SiunitxPagesTests(TestCase):
             page.index("note_taking/siunitx.js"), page.index("note_taking/math.js")
         )
 
-    @unittest.expectedFailure
     def test_ecart_a_quarto_documente(self):
         """La note est exportée telle quelle : un rendu Quarto doit charger siunitx."""
         ecarts = (Path(settings.BASE_DIR) / "docs" / "ecarts-pandoc.md").read_text()
