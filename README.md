@@ -177,7 +177,7 @@ Une note peut être :
 
 - créée et modifiée directement dans l'application (`/notes/new/`, puis `/notes/<AAAA-MM-JJ>/edit/`),
 - importée depuis un ou plusieurs fichiers quarto (`.qmd`),
-- remplacement par un fichier source : plus de formulaire sur la page de la note, à reprendre dans l'import (#115, #134) ; la vue `update_source_file` reste en attendant.
+- réimportée depuis son fichier : depuis la liste des notes, ou par le bouton « Importer le fichier de la note » de sa page (#134). Une note déjà en base n'est jamais remplacée d'office : si le fichier diffère, le compte rendu montre les deux versions côte à côte et ce qui change, et propose de garder la version importée (#115).
 
 À chaque enregistrement, le contenu est analysé et découpé en *passages* (voir ci-dessous), et les tâches éventuelles sont générées.
 
@@ -220,7 +220,7 @@ Un chemin est une suite de **sections** du modèle, un arbre sous le projet (#29
 
 Une tâche s'écrit en case à cocher, `- [ ] texte` : voir « Génération des tâches ».
 
-Un titre peut **sauter un niveau** (`# Projet` puis `### Détail`, sans `##`) : le chemin reste « Détail » sous le projet, car il se fait des titres et pas de leur niveau. L'enregistrement de la note (création, modification, remplacement par le fichier source) **le signale** par un avertissement après le message de succès (« Ligne 5 : le titre « Détail » (###) saute un niveau sous « Projet » (#). »), avec le nombre des autres titres dans le même cas ; le compte rendu d'import les liste sous chaque note créée. Un titre `##` à `######` **sans projet** (`#`) au-dessus de lui est signalé aussi : son contenu est gardé sans projet. Le texte de la note n'est jamais réécrit.
+Un titre peut **sauter un niveau** (`# Projet` puis `### Détail`, sans `##`) : le chemin reste « Détail » sous le projet, car il se fait des titres et pas de leur niveau. L'enregistrement de la note (création, modification, version importée gardée) **le signale** par un avertissement après le message de succès (« Ligne 5 : le titre « Détail » (###) saute un niveau sous « Projet » (#). »), avec le nombre des autres titres dans le même cas ; le compte rendu d'import les liste sous chaque note créée. Un titre `##` à `######` **sans projet** (`#`) au-dessus de lui est signalé aussi : son contenu est gardé sans projet. Le texte de la note n'est jamais réécrit.
 
 Un projet ou un niveau **qui vient d'être créé** alors qu'un existant en est proche (#374 : casse, accents, ponctuation ou pluriel simple, comme la recherche) est signalé de la même façon : « Niveau « Reunion de chantier » créé : un niveau proche, « Réunion de chantier », existe déjà au même endroit (Chantier Nord). ». Rien n'est réécrit : on corrige le titre, ou on réunit les deux niveaux depuis la page Chemins.
 

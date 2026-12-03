@@ -53,9 +53,9 @@ urlpatterns = [
     ),
     path("notes/<date:note_date>/delete/", views.delete_note, name="delete_note"),
     path(
-        "notes/<date:note_date>/source/",
-        views.update_source_file,
-        name="update_source_file",
+        "notes/<date:note_date>/import/",
+        views.import_note_file,
+        name="import_note_file",
     ),
     path("notes/<int:pk>/", views.note_by_id, name="note_by_id"),
     path("notes/<int:pk>/<slug:action>/", views.note_by_id, name="note_by_id_action"),

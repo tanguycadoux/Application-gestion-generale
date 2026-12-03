@@ -4,7 +4,6 @@ des notes."""
 import re
 import shutil
 import tempfile
-import unittest
 
 from django.contrib.messages import get_messages
 from django.core.files.uploadedfile import SimpleUploadedFile
@@ -58,7 +57,6 @@ class ImportNoteFileViewTests(ViewTestCase):
         data = {"import_file": files[0]} if files else {}
         return self.client.post(self.url, data, **extra)
 
-    @unittest.expectedFailure
     def test_fichier_different_propose_dans_le_compte_rendu(self):
         response = self.post(qmd_file("2025-11-24.qmd", HEADER + "# P\ny"))
 
@@ -68,13 +66,11 @@ class ImportNoteFileViewTests(ViewTestCase):
         self.note.refresh_from_db()
         self.assertEqual(self.note.body, "# P\nx")
 
-    @unittest.expectedFailure
     def test_fichier_identique(self):
         response = self.post(qmd_file("2025-11-24.qmd", HEADER + "# P\nx"))
 
         self.assertContains(response, "Notes identiques, déjà en base (1)")
 
-    @unittest.expectedFailure
     def test_sans_fichier(self):
         response = self.post()
 
@@ -83,7 +79,6 @@ class ImportNoteFileViewTests(ViewTestCase):
         )
         self.assertEqual(self.levels(response), ["error"])
 
-    @unittest.expectedFailure
     def test_fichier_d_une_autre_note_refuse(self):
         response = self.post(
             qmd_file("2025-11-25.qmd", "---\ndate: 2025-11-25\n---\nz")
@@ -97,13 +92,11 @@ class ImportNoteFileViewTests(ViewTestCase):
         self.assertIn("2025-11-24.qmd", message)
         self.assertFalse(Note.objects.filter(date="2025-11-25").exists())
 
-    @unittest.expectedFailure
     def test_fichier_qui_n_est_pas_une_note_refuse(self):
         response = self.post(image_file("2025-11-24.png"))
 
         self.assertEqual(self.levels(response), ["error"])
 
-    @unittest.expectedFailure
     def test_note_inexistante(self):
         response = self.client.post(
             reverse("note_taking:import_note_file", args=["2000-01-01"])
@@ -111,13 +104,11 @@ class ImportNoteFileViewTests(ViewTestCase):
 
         self.assertEqual(response.status_code, 404)
 
-    @unittest.expectedFailure
     def test_get_refuse(self):
         response = self.client.get(self.url)
 
         self.assertEqual(response.status_code, 405)
 
-    @unittest.expectedFailure
     def test_bouton_importer_sur_la_page_de_la_note(self):
         html = self.client.get(
             reverse("note_taking:note_detail", args=[self.note.date])
@@ -130,7 +121,6 @@ class ImportNoteFileViewTests(ViewTestCase):
         )
         self.assertIn('aria-label="Importer le fichier de la note"', html)
 
-    @unittest.expectedFailure
     def test_ancienne_adresse_du_fichier_source_retiree(self):
         from django.urls import NoReverseMatch
 

@@ -46,8 +46,8 @@ from .transfer import (
     export_note,
     export_notes,
     import_files,
+    import_note_file,
     keep_imported_version,
-    update_source_file,
 )
 
 __all__ = [
@@ -66,6 +66,7 @@ __all__ = [
     "image_capture",
     "image_suggestions",
     "import_files",
+    "import_note_file",
     "keep_imported_version",
     "index",
     "new_note",
@@ -78,5 +79,4 @@ __all__ = [
     "quick_capture",
     "regroup_review",
     "rename_saved_search",
-    "update_source_file",
 ]
