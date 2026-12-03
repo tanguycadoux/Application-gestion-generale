@@ -33,7 +33,8 @@ Calendrier mensuel partagé (#167), à inclure avec :
             {% for week in calendar.weeks %}
                 <tr>
                     {% for day in week %}
-                        <td class="h-24 p-0 align-top">{% include day_template %}</td>
+                        {# Bloc de référence du cadre de la case, tracé sur toute la cellule (#512, voir core/calendar_cells.py). #}
+                        <td class="relative isolate h-24 p-0 align-top">{% include day_template %}</td>
                     {% endfor %}
                 </tr>
             {% endfor %}

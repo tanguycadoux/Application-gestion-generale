@@ -1,6 +1,5 @@
 """Tests de la grille mensuelle et du composant de calendrier partagés (#167)."""
 
-import unittest
 from dataclasses import dataclass
 from datetime import date
 
@@ -136,7 +135,6 @@ class SharedComponentTests(TestCase):
                 )
 
 
-@unittest.expectedFailure
 class CellHeightTests(TestCase):
     """Une case qui déborde agrandit sa semaine, et toutes les cases de la semaine
     la suivent, dans Chrome comme dans Firefox (#512).
