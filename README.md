@@ -486,6 +486,8 @@ Milestones terminés :
 
 | Milestone | Contenu |
 |---|---|
+| M30 · Affichage : petits écrans et images | menu latéral qui laisse sa place au contenu sous 600 px, « + N autres » entier dans le calendrier sous Firefox ; image d'une note agrandie au clic, zoomable et téléchargée sous le nom de sa légende |
+| M31 · Éditeur : formules et tableaux | modèles LaTeX à insérer avec champs à remplir, grandeurs et unités à la manière de siunitx ; pastilles pour voir le rendu d'une formule en bloc au survol et ouvrir la fenêtre d'édition d'un tableau |
 | M22 · Import et export (suite) | import depuis la page d'une note, choix de la version à garder au réimport |
 | M17 · Éditeur d'images | création et modification d'images vectorielles et matricielles, renommage d'une image dans les notes, import depuis la liste, suppression des images inutilisées |
 | M18 · Assistant local | IA optionnelle et 100 % locale : résumé d'un projet et de la semaine, questions sur les notes, correction orthographique, tâches suggérées |
