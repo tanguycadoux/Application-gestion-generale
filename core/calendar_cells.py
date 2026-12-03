@@ -11,22 +11,40 @@ def calendar_cell_classes(day, inactive: bool = False, clickable: bool = True) -
 
     `inactive` : jour sans action possible (pointillés) ; `clickable` : la case
     entière est un lien (fond au survol).
+
+    La case garde sa hauteur naturelle (au moins `min-h-24`) : une case qui déborde
+    agrandit sa semaine. Son cadre (bordure, fond, anneau du jour) est tracé par
+    `::before` sur toute la cellule, bloc de référence (`relative isolate`, dans
+    le composant) : les cases d'une semaine ont ainsi toutes la hauteur de la plus
+    haute. `height: 100%` sur la case ne marche pas dans les deux moteurs : dans
+    une cellule de hauteur fixée, Firefox s'arrête à cette hauteur et coupe
+    « + N autres » (#512). Une case lien étend sa zone cliquable de même, par
+    `::after`.
     """
     classes = [
-        "group relative flex h-full min-h-24 min-w-0 flex-col gap-1 rounded-lg border p-1.5"
+        "group flex min-h-24 min-w-0 flex-col gap-1 p-1.5",
+        "before:absolute before:inset-0 before:-z-10 before:rounded-lg before:border",
     ]
     if inactive:
-        classes.append("cursor-not-allowed border-dashed border-slate-300")
-        classes.append("bg-slate-100" if day.is_weekend else "bg-transparent")
+        classes.append(
+            "cursor-not-allowed before:border-dashed before:border-slate-300"
+        )
+        classes.append(
+            "before:bg-slate-100" if day.is_weekend else "before:bg-transparent"
+        )
     else:
-        classes.append("border-slate-200")
+        classes.append("before:border-slate-200")
         if clickable:
-            classes.append("hover:bg-blue-50")
-        classes.append("bg-slate-100" if day.is_weekend else "bg-white")
+            classes.append(
+                "after:absolute after:inset-0 hover:before:bg-blue-50"
+                " focus-visible:outline-hidden focus-visible:before:outline-2"
+                " focus-visible:before:outline-offset-2 focus-visible:before:outline-blue-700"
+            )
+        classes.append("before:bg-slate-100" if day.is_weekend else "before:bg-white")
     if not day.in_month:
         classes.append("opacity-40")
     if day.is_today:
-        classes.append("ring-2 ring-blue-500")
+        classes.append("before:ring-2 before:ring-blue-500")
     return " ".join(classes)
 
 
