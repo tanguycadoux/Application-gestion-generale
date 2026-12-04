@@ -1,0 +1,13 @@
+{% comment %}Les vignettes de la page des images, ou pourquoi il n'y en a pas : la page entière, ou seules dans une réponse htmx (#537), avec alors le filtre hors bande (`oob`).{% endcomment %}
+{% if images %}
+    {% include "note_taking/image_grid.html" with details=True %}
+{% elif query %}
+    <p>Aucune image ne correspond à « {{ query }} ».</p>
+{% elif unused_only %}
+    <p>Aucune image inutilisée.</p>
+{% else %}
+    <p>Aucune image importée.</p>
+{% endif %}
+{% if oob %}
+    {% include "note_taking/images_filter.html" %}
+{% endif %}

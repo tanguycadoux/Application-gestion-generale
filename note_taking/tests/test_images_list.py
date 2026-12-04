@@ -1,12 +1,24 @@
 """Page des images : légendes, tri et recherche par nom (#537)."""
 
+import html
+import json
 import re
+import shutil
+import tempfile
 import unittest
 from datetime import timedelta
 
+from django.contrib.staticfiles.testing import StaticLiveServerTestCase
+from django.test import override_settings
 from django.urls import reverse
 
+from core import headless_chrome
+from images.services import import_image
+from images.tests.files import image_file
+from note_taking.tests.editor_page import PAGE_DIR, PAGE_SETTINGS
 from note_taking.tests.test_unused_images import UnusedImagesTestCase
+
+MEDIA_ROOT = tempfile.mkdtemp()
 
 
 def names(html: str) -> list[str]:
@@ -105,7 +117,6 @@ class ImagesListLiveUpdateTests(UnusedImagesTestCase):
         self.image("banc.png")
         self.image("schema.png")
 
-    @unittest.expectedFailure
     def test_formulaire_envoye_pendant_la_saisie(self):
         html = self.page()
         url = reverse("note_taking:images_list")
@@ -119,7 +130,6 @@ class ImagesListLiveUpdateTests(UnusedImagesTestCase):
         )
         self.assertRegex(html, r'<div id="images-results" aria-live="polite">')
 
-    @unittest.expectedFailure
     def test_reponse_htmx_les_vignettes_seulement(self):
         response = self.client.get(
             reverse("note_taking:images_list") + "?q=sche",
@@ -131,7 +141,6 @@ class ImagesListLiveUpdateTests(UnusedImagesTestCase):
         self.assertNotIn('role="search"', html)
         self.assertEqual(names(html), ["schema.png"])
 
-    @unittest.expectedFailure
     def test_reponse_htmx_met_a_jour_les_liens_du_filtre(self):
         """Les liens « Toutes » et « Inutilisées » gardent la recherche en cours."""
         response = self.client.get(
@@ -148,3 +157,55 @@ class ImagesListLiveUpdateTests(UnusedImagesTestCase):
 
         self.assertIn("<html", html)
         self.assertEqual(names(html), ["schema.png"])
+
+
+# Taper un nom dans la page des images, chargée dans Chrome : htmx remplace les vignettes
+# et le filtre, et met l'adresse à jour.
+LIVE_SCRIPT = """
+<script type="module">
+const tick = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
+const names = () => [...document.querySelectorAll("#images-results figcaption > span:first-child")].map((s) => s.textContent);
+await tick(300);
+const result = { before: names() };
+const field = document.getElementById("images-q");
+field.value = "sche";
+field.dispatchEvent(new Event("input", { bubbles: true }));
+await tick(1500);
+result.after = names();
+result.search = location.search;
+result.unusedLink = document.querySelector("#images-filter li:last-child a").getAttribute("href");
+result.formKept = !!document.querySelector('form[role="search"]');
+const text = "<pre id=" + '"out">' + JSON.stringify(result).replace(/&/g, "&amp;").replace(/</g, "&lt;") + "</pre>";
+document.body.insertAdjacentHTML("beforeend", text);
+</script>
+"""
+
+
+@unittest.skipUnless(headless_chrome.is_available(), "Chrome n'est pas installé.")
+@PAGE_SETTINGS
+class LiveUpdateInChromeTests(StaticLiveServerTestCase):
+    @classmethod
+    def tearDownClass(cls):
+        super().tearDownClass()
+        shutil.rmtree(MEDIA_ROOT, ignore_errors=True)
+
+    @override_settings(MEDIA_ROOT=MEDIA_ROOT)
+    def test_la_liste_suit_la_saisie(self):
+        for name in ("banc.png", "schema.png"):
+            import_image(image_file(name))
+        page = self.client.get(reverse("note_taking:images_list")).content.decode()
+        (PAGE_DIR / "images_live.html").write_text(
+            page.replace("</body>", LIVE_SCRIPT + "</body>"), encoding="utf-8"
+        )
+
+        dom = headless_chrome.dump_url(
+            f"{self.live_server_url}/static/images_live.html"
+        )
+        found = re.search(r'<pre id="out">(.*?)</pre>', dom, re.S)
+        result = json.loads(html.unescape(found[1])) if found else {}
+
+        self.assertEqual(result["before"], ["banc.png", "schema.png"])
+        self.assertEqual(result["after"], ["schema.png"])
+        self.assertEqual(result["search"], "?q=sche&sort=name")
+        self.assertEqual(result["unusedLink"], "?q=sche&sort=name&filter=unused")
+        self.assertTrue(result["formKept"])

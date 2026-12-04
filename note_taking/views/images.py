@@ -77,6 +77,7 @@ class ImageList(ListView):
     def get_context_data(self, **kwargs):
         context = super().get_context_data(**kwargs)
         context["unused_only"] = self.unused_only
+        context["oob"] = bool(self.request.htmx)
         context["unused_pks"] = {image.pk for image in self.unused.all}
         context["query"] = self.query
         context["sort"] = self.sort.param
@@ -90,6 +91,12 @@ class ImageList(ListView):
         context["delete_unused_confirm"] = confirm_text(self.unused)
         context["recent_kept"] = recent_kept_text(self.unused)
         return context
+
+    def get_template_names(self):
+        # Une réponse htmx ne remplace que les vignettes et le filtre (#537).
+        if self.request.htmx:
+            return ["note_taking/images_list_results.html"]
+        return super().get_template_names()
 
 
 class ImageDetail(DetailView):

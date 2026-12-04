@@ -29,12 +29,7 @@
 
     {# Images inutilisées (#395) : le filtre montre ce qui partira, le bouton les supprime d'un coup ; les récentes (moins de 24 h) sont gardées. #}
     <div class="my-3 flex flex-wrap items-center justify-between gap-x-8 gap-y-2">
-        <nav aria-label="Images affichées" class="text-sm">
-            <ul class="flex gap-3">
-                <li><a href="{% querystring filter=None %}"{% if not unused_only %} aria-current="true" class="font-semibold"{% endif %}>Toutes ({{ image_count }})</a></li>
-                <li><a href="{% querystring filter="unused" %}"{% if unused_only %} aria-current="true" class="font-semibold"{% endif %}>Inutilisées ({{ unused_count }})</a></li>
-            </ul>
-        </nav>
+        {% include "note_taking/images_filter.html" %}
         <div class="flex flex-col items-end">
             {% url 'note_taking:delete_unused_images' as url %}
             {% confirm_button delete_unused_label id="delete-unused-images" icon="delete" message=delete_unused_confirm action=url disabled=not_deletable describedby="unused-images-none" %}
@@ -46,8 +41,8 @@
         </div>
     </div>
 
-    {# Recherche par nom et tri, dans l'adresse (#537) : la page se partage et marche sans JavaScript. #}
-    <form role="search" method="get" class="my-3 flex flex-wrap items-end gap-x-4 gap-y-2">
+    {# Recherche par nom et tri, dans l'adresse (#537) : la page se partage et marche sans JavaScript. Comme la recherche de notes, htmx envoie le formulaire pendant la saisie, ne remplace que les vignettes et met l'adresse à jour. #}
+    <form role="search" method="get" action="{% url 'note_taking:images_list' %}" data-hx-get="{% url 'note_taking:images_list' %}" data-hx-target="#images-results" data-hx-push-url="true" data-hx-trigger="input delay:300ms, change delay:200ms" class="my-3 flex flex-wrap items-end gap-x-4 gap-y-2">
         {% if unused_only %}<input type="hidden" name="filter" value="unused">{% endif %}
         <p class="flex items-baseline gap-2">
             <label for="images-q">Nom contient</label>
@@ -64,15 +59,9 @@
         {% button "Afficher" icon="search" variant="ghost" %}
     </form>
 
-    {% if images %}
-        {% include "note_taking/image_grid.html" with details=True %}
-    {% elif query %}
-        <p>Aucune image ne correspond à « {{ query }} ».</p>
-    {% elif unused_only %}
-        <p>Aucune image inutilisée.</p>
-    {% else %}
-        <p>Aucune image importée.</p>
-    {% endif %}
+    <div id="images-results" aria-live="polite">
+        {% include "note_taking/images_list_results.html" %}
+    </div>
     {% modules_importmap 'note_taking/images_capture.js' %}
     <script type="module" src="{% static 'note_taking/images_capture.js' %}"></script>
 {% endblock content %}
