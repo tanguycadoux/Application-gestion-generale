@@ -300,7 +300,7 @@ class ImagesBlockTests(ProjectPageTestCase):
 
     def names(self, **params) -> list[str]:
         block = self.block(self.KEY, **params)
-        return re.findall(r">([ab]\.png)</figcaption>", block)
+        return re.findall(r">([ab]\.png)</span>", block)
 
     def test_images_utilisees_une_fois_chacune(self):
         self.note(
