@@ -275,6 +275,11 @@ class HtmlValidationTests(TestCase):
             ),
             "images": reverse("note_taking:images_list"),
             "images_inutilisees": reverse("note_taking:images_list") + "?filter=unused",
+            # Recherche par nom et tri (#537), et sans résultat.
+            "images_recherche": (
+                reverse("note_taking:images_list") + "?q=banc&sort=-created"
+            ),
+            "images_recherche_vide": reverse("note_taking:images_list") + "?q=absente",
             "image": reverse("note_taking:image_detail", args=[self.image.pk]),
             "taches_accueil": reverse("todolist:index"),
             "taches_du_jour": reverse("todolist:task_day", args=[TODAY]),
@@ -333,6 +338,22 @@ class HtmlValidationTests(TestCase):
             )
             self.assertContains(response, "Garder la version importée")
             path = Path(directory) / "import_compte_rendu.html"
+            path.write_bytes(response.content)
+            paths.append(path)
+
+            # Le compte rendu de l'import depuis la page des images (#321) : une image
+            # déjà en base, gardée, et un fichier refusé ; rien n'est écrit sur le disque.
+            response = self.client.post(
+                reverse("note_taking:import_images"),
+                {
+                    "import_images": [
+                        SimpleUploadedFile("banc.png", b"x"),
+                        SimpleUploadedFile("notes.txt", b"x"),
+                    ]
+                },
+            )
+            self.assertContains(response, "Images en erreur (1)")
+            path = Path(directory) / "images_import_compte_rendu.html"
             path.write_bytes(response.content)
             paths.append(path)
 

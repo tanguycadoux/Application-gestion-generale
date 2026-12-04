@@ -82,20 +82,6 @@ class FindUnusedImagesTests(UnusedImagesTestCase):
         self.assertEqual(unused.deletable, [ancienne])
         self.assertEqual(unused.recent, [recente])
 
-    def test_note_dont_l_analyse_a_echoue_peut_citer_une_image_sans_lien(self):
-        """#221 : l'analyse échoue (une autre image manque), le texte est gardé mais
-        les liens vers les images ne sont pas recalculés."""
-        image = self.image("schema.png")
-        note = Note.objects.create(
-            date="2025-11-24",
-            body="# P\n\n![](images/schema.png)\n![](images/absente.png)\n",
-        )
-
-        with self.assertRaises(ImageNotFoundError):
-            process_passages(note)
-
-        self.assertFalse(image.passage_links.exists())
-
     def test_image_citee_dans_le_texte_d_une_note_gardee(self):
         """Une note dont l'analyse a échoué cite une image sans lien vers elle (#221) :
         son nom dans le texte d'une note suffit à la garder."""

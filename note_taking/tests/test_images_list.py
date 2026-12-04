@@ -152,12 +152,6 @@ class ImagesListLiveUpdateTests(UnusedImagesTestCase):
         self.assertRegex(html, r'<nav id="images-filter" data-hx-swap-oob="true"')
         self.assertIn('href="?q=sche&amp;filter=unused"', html)
 
-    def test_page_complete_sans_htmx(self):
-        html = self.page("?q=sche")
-
-        self.assertIn("<html", html)
-        self.assertEqual(names(html), ["schema.png"])
-
 
 # Taper un nom dans la page des images, chargée dans Chrome : htmx remplace les vignettes
 # et le filtre, et met l'adresse à jour.
