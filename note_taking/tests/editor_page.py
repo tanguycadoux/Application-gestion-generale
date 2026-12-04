@@ -44,8 +44,9 @@ function createView(doc, extensions) {
   view.dispatch({});
   return view;
 }
+// Le marqueur assemblé ici : écrit en clair, il serait aussi dans le texte du script.
 function report(result) {
-  document.body.insertAdjacentHTML("beforeend", '<pre id="out">' + JSON.stringify(result).replace(/&/g, "&amp;").replace(/</g, "&lt;") + "</pre>");
+  document.body.insertAdjacentHTML("beforeend", "<pre id=" + '"out">' + JSON.stringify(result).replace(/&/g, "&amp;").replace(/</g, "&lt;") + "</pre>");
 }
 """
 
@@ -66,6 +67,5 @@ def run_editor_page(
         encoding="utf-8",
     )
     dom = headless_chrome.dump_url(f"{live_server_url}/static/{name}.html")
-    # Le dernier : le texte du script, dans la page, en contient un aussi.
-    found = re.findall(r'<pre id="out">(.*?)</pre>', dom, re.S)
-    return json.loads(html.unescape(found[-1])) if found else {}
+    found = re.search(r'<pre id="out">(.*?)</pre>', dom, re.S)
+    return json.loads(html.unescape(found[1])) if found else {}
