@@ -1,5 +1,6 @@
 """Pages et actions des images : liste, détail, suppression, suggestions de
-l'éditeur (#90) et image collée ou déposée (#196)."""
+l'éditeur (#90), image collée ou déposée (#196) et suppression des images
+inutilisées (#395)."""
 
 from django.contrib import messages
 from django.http import FileResponse, JsonResponse
@@ -16,12 +17,44 @@ from images.services import download_filename
 
 from ..captures import import_capture
 from ..models import Note
+from ..unused_images import (
+    confirm_text,
+    deleted_text,
+    find_unused_images,
+    recent_kept_text,
+)
+from ..unused_images import delete_unused_images as delete_unused_images_service
 
 
 class ImageList(ListView):
+    """Les images ; `?filter=unused` n'affiche que les inutilisées (#395)."""
+
     model = Image
     context_object_name = "images"
     template_name = "note_taking/images_list.html"
+
+    def get(self, request, *args, **kwargs):
+        self.unused = find_unused_images()
+        self.unused_only = request.GET.get("filter") == "unused"
+        return super().get(request, *args, **kwargs)
+
+    def get_queryset(self):
+        if self.unused_only:
+            return self.unused.all
+        return super().get_queryset()
+
+    def get_context_data(self, **kwargs):
+        context = super().get_context_data(**kwargs)
+        context["unused_only"] = self.unused_only
+        context["image_count"] = Image.objects.count()
+        context["unused_count"] = len(self.unused.all)
+        context["not_deletable"] = not self.unused.deletable
+        context["delete_unused_label"] = (
+            f"Supprimer les images inutilisées ({len(self.unused.deletable)})"
+        )
+        context["delete_unused_confirm"] = confirm_text(self.unused)
+        context["recent_kept"] = recent_kept_text(self.unused)
+        return context
 
 
 class ImageDetail(DetailView):
@@ -50,6 +83,21 @@ def delete_image(request, pk):
         messages.error(request, str(e))
         return redirect("note_taking:image_detail", pk=pk)
     messages.success(request, f"L'image « {name} » est supprimée.")
+    return redirect("note_taking:images_list")
+
+
+@require_POST
+def delete_unused_images(request):
+    """Supprime d'un coup les images inutilisées, sauf les récentes (#395)."""
+    try:
+        unused = delete_unused_images_service()
+    except AppError as e:
+        messages.error(request, str(e))
+    else:
+        if unused.deletable:
+            messages.success(request, deleted_text(unused))
+        else:
+            messages.info(request, deleted_text(unused))
     return redirect("note_taking:images_list")
 
 

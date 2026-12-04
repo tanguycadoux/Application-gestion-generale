@@ -67,6 +67,11 @@ urlpatterns = [
     path("images/<int:pk>/", views.ImageDetail.as_view(), name="image_detail"),
     path("images/<int:pk>/delete/", views.delete_image, name="delete_image"),
     path("images/<int:pk>/download/", views.download_image, name="download_image"),
+    path(
+        "images/delete-unused/",
+        views.delete_unused_images,
+        name="delete_unused_images",
+    ),
 ]
 
 # Pages de développement (#235) : sans `DEBUG`, l'adresse n'existe pas.

@@ -2,7 +2,6 @@
 
 import shutil
 import tempfile
-import unittest
 
 from django.core.files.uploadedfile import SimpleUploadedFile
 from django.test import TestCase, override_settings
@@ -127,7 +126,6 @@ class DeleteImagesTests(TestCase):
         )
         PassageImageLink.objects.create(passage=part, image=image)
 
-    @unittest.expectedFailure
     def test_images_supprimees_avec_leurs_fichiers(self):
         from images.services import delete_images
 
@@ -141,7 +139,6 @@ class DeleteImagesTests(TestCase):
         for storage, name in files:
             self.assertFalse(storage.exists(name))
 
-    @unittest.expectedFailure
     def test_tout_ou_rien_si_une_image_est_utilisee(self):
         from images.exceptions import ImageInUseError
         from images.services import delete_images

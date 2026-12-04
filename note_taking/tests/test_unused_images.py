@@ -3,7 +3,6 @@
 import re
 import shutil
 import tempfile
-import unittest
 from datetime import timedelta
 
 from django.contrib.messages import get_messages
@@ -59,7 +58,6 @@ class UnusedImagesTestCase(TestCase):
 
 
 class FindUnusedImagesTests(UnusedImagesTestCase):
-    @unittest.expectedFailure
     def test_seules_les_images_sans_passage_sont_inutilisees(self):
         from note_taking.unused_images import find_unused_images
 
@@ -71,9 +69,8 @@ class FindUnusedImagesTests(UnusedImagesTestCase):
         self.assertEqual(unused.deletable, [libre])
         self.assertEqual(unused.recent, [])
 
-    @unittest.expectedFailure
     def test_images_recentes_gardees(self):
-        """Une capture collée dans une note pas encore enregistrée (#196) part
+        """Une capture collée dans une note pas encore enregistrée (#196) ne part
         pas : l'image importée depuis moins de 24 h est gardée."""
         from note_taking.unused_images import find_unused_images
 
@@ -99,7 +96,6 @@ class FindUnusedImagesTests(UnusedImagesTestCase):
 
         self.assertFalse(image.passage_links.exists())
 
-    @unittest.expectedFailure
     def test_image_citee_dans_le_texte_d_une_note_gardee(self):
         """Une note dont l'analyse a échoué cite une image sans lien vers elle (#221) :
         son nom dans le texte d'une note suffit à la garder."""
@@ -118,7 +114,6 @@ class FindUnusedImagesTests(UnusedImagesTestCase):
 
 
 class DeleteUnusedImagesViewTests(UnusedImagesTestCase):
-    @unittest.expectedFailure
     def test_suppression_des_images_inutilisees(self):
         libre_a = self.image("a.png")
         libre_b = self.image("b.png")
@@ -137,7 +132,6 @@ class DeleteUnusedImagesViewTests(UnusedImagesTestCase):
             [("success", "2 images inutilisées sont supprimées.")],
         )
 
-    @unittest.expectedFailure
     def test_compte_rendu_cite_les_images_recentes_gardees(self):
         self.image("ancienne.png")
         self.image("recente-1.png", timedelta(hours=1))
@@ -156,7 +150,6 @@ class DeleteUnusedImagesViewTests(UnusedImagesTestCase):
             ],
         )
 
-    @unittest.expectedFailure
     def test_rien_a_supprimer_toast_d_information(self):
         self.use(self.image("utilisee.png"))
 
@@ -168,7 +161,6 @@ class DeleteUnusedImagesViewTests(UnusedImagesTestCase):
             [("info", "Aucune image inutilisée à supprimer.")],
         )
 
-    @unittest.expectedFailure
     def test_suppression_uniquement_en_post(self):
         self.image("libre.png")
 
@@ -179,7 +171,6 @@ class DeleteUnusedImagesViewTests(UnusedImagesTestCase):
 
 
 class ImagesListTests(UnusedImagesTestCase):
-    @unittest.expectedFailure
     def test_bouton_avec_le_nombre_et_la_confirmation(self):
         self.image("a.png")
         self.image("b.png")
@@ -196,19 +187,17 @@ class ImagesListTests(UnusedImagesTestCase):
         )
         self.assertNotRegex(html, DISABLED_BUTTON)
 
-    @unittest.expectedFailure
     def test_bouton_desactive_avec_sa_raison_sans_image_inutilisee(self):
         self.use(self.image("utilisee.png"))
 
         html = self.page()
 
-        match = re.search(
-            r'<button[^>]*aria-describedby="([^"]+)"[^>]*\sdisabled(?=[\s>])', html
-        )
+        button = re.search(r"<button[^>]*\sdisabled(?=[\s>])[^>]*>", html)
+        self.assertIsNotNone(button)
+        match = re.search(r'aria-describedby="([^"]+)"', button[0])
         self.assertIsNotNone(match)
         self.assertRegex(html, rf'id="{match[1]}"[^>]*>Aucune image inutilisée\.')
 
-    @unittest.expectedFailure
     def test_filtre_inutilisees(self):
         self.image("libre.png")
         self.image("recente.png", timedelta(hours=1))

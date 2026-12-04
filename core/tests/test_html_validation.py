@@ -135,6 +135,12 @@ class HtmlValidationTests(TestCase):
         project = Project.objects.create(name="ASTERICS", color="teal")
         other = Project.objects.create(name="PDS1", color="rose")
         self.image = Image.objects.create(name="banc.png", file="note_images/banc.png")
+        # Une image inutilisée et assez ancienne pour partir : confirmation (#395).
+        Image.objects.create(
+            name="libre.png",
+            file="note_images/libre.png",
+            created_at=timezone.now() - timedelta(days=3),
+        )
         self.note = Note.objects.create(date=TODAY, body=NOTE_BODY)
         process_passages(self.note)
         # Une note qui cite celle du jour (#207) et une note absente (#206), avec du
@@ -268,6 +274,7 @@ class HtmlValidationTests(TestCase):
                 reverse("note_taking:notes_search") + "?q=introuvable&view=document"
             ),
             "images": reverse("note_taking:images_list"),
+            "images_inutilisees": reverse("note_taking:images_list") + "?filter=unused",
             "image": reverse("note_taking:image_detail", args=[self.image.pk]),
             "taches_accueil": reverse("todolist:index"),
             "taches_du_jour": reverse("todolist:task_day", args=[TODAY]),

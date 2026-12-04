@@ -1,6 +1,7 @@
-"""Services des images : import et suppression."""
+"""Services des images : import et suppression (une image, ou plusieurs d'un coup)."""
 
 import re
+from collections.abc import Iterable
 from functools import partial
 from pathlib import Path
 from xml.etree import ElementTree
@@ -76,6 +77,20 @@ def delete_image(image: Image) -> None:
             f"L'image {image.name} est utilisée par des notes : elle ne peut pas "
             "être supprimée."
         ) from None
+
+
+@transaction.atomic
+def delete_images(images: Iterable[Image]) -> None:
+    """Supprime des images inutilisées, avec leurs fichiers, en tout ou rien (#395).
+
+    Chaque image passe par `delete_image` dans une même transaction : si l'une
+    est utilisée, aucune n'est supprimée et aucun fichier n'est effacé.
+    """
+    try:
+        for image in images:
+            delete_image(image)
+    except ImageInUseError as e:
+        raise ImageInUseError(f"{e} Aucune image n'a été supprimée.") from None
 
 
 # Caractères interdits dans un nom de fichier (Windows), et caractères de contrôle.
