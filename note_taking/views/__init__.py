@@ -20,10 +20,12 @@ from .images import (
     ImageDetail,
     ImageList,
     delete_image,
+    delete_unused_images,
     download_image,
     image_capture,
     image_suggestions,
     import_images,
+    rename_image,
 )
 from .notes import (
     NoteDetail,
@@ -60,6 +62,7 @@ __all__ = [
     "create_saved_search",
     "debug_note_json",
     "delete_image",
+    "delete_unused_images",
     "download_image",
     "delete_note",
     "delete_saved_search",
@@ -82,5 +85,6 @@ __all__ = [
     "project_rename_review",
     "quick_capture",
     "regroup_review",
+    "rename_image",
     "rename_saved_search",
 ]

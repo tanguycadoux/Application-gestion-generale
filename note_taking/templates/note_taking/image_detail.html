@@ -32,6 +32,20 @@
             <dd>{% date_time image.updated_at "moyen" %}</dd>
         </dl>
 
+        <section aria-labelledby="image-rename-title" class="mb-4">
+            <h2 id="image-rename-title" class="mb-2">Renommer l'image</h2>
+            <p id="image-rename-help" class="mb-2 text-sm text-slate-600">Les références à l'image sont réécrites dans toutes les notes, dossier, légende et attributs gardés ; le fichier et l'extension ne changent pas.</p>
+            <form method="post" action="{% url 'note_taking:rename_image' image.pk %}" class="flex flex-wrap items-center gap-2">
+                {% csrf_token %}
+                <label for="image-new-name" class="font-medium">Nouveau nom</label>
+                <span class="flex items-center gap-1">
+                    <input type="text" name="name" id="image-new-name" value="{{ name_stem }}" required maxlength="255" class="w-80 max-w-full" aria-describedby="image-rename-help">
+                    {% if name_suffix %}<span class="text-slate-600">{{ name_suffix }}</span>{% endif %}
+                </span>
+                {% button "Renommer" icon="edit" variant="ghost" %}
+            </form>
+        </section>
+
         <section aria-labelledby="image-notes-title">
             <h2 id="image-notes-title" class="mb-2">Notes qui utilisent cette image</h2>
             {% if notes %}

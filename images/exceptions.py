@@ -17,3 +17,7 @@ class InvalidImageError(ImageError):
 
 class ImageInUseError(ImageError):
     """Image utilisée par au moins une note : elle ne peut pas être supprimée."""
+
+
+class ImageRenameError(ImageError):
+    """Nouveau nom d'image refusé : vide, interdit, identique ou déjà pris."""
