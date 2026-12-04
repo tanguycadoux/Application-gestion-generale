@@ -369,7 +369,7 @@ Une tâche issue d'une note s'**écarte** au lieu de se supprimer : elle n'est p
 
 ### Images
 
-Les images sont importées séparément (bouton d'import, liste sur `/images/`) et stockées dans `media/note_images/`. Dans une note, une image est référencée par son nom de fichier :
+Les images sont importées séparément et stockées dans `media/note_images/`. Sur la page des images (`/images/`), le bouton « Importer des images » ou un dépôt de fichiers sur la page les importe sous leur nom d'origine, avec un compte rendu (images importées, déjà présentes sous ce nom et gardées, refusées avec la raison, #321) ; une image collée (Ctrl+V) y est importée sous un nom généré (`capture-…`). L'import unifié de la liste des notes accepte aussi des images. Dans une note, une image est référencée par son nom de fichier :
 
 ```
 ![Légende](chemin/vers/image.png)

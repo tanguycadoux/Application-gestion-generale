@@ -24,6 +24,7 @@ from .images import (
     download_image,
     image_capture,
     image_suggestions,
+    import_images,
     rename_image,
 )
 from .notes import (
@@ -70,6 +71,7 @@ __all__ = [
     "export_notes",
     "image_capture",
     "image_suggestions",
+    "import_images",
     "import_files",
     "import_note_file",
     "keep_imported_version",
