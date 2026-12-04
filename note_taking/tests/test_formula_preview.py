@@ -5,22 +5,16 @@ test (des modules ES ne se chargent pas depuis `file://`) : la page crée un éd
 avec `formulaPreview`, agit, et écrit ce qu'elle constate. Ignoré sans Chrome.
 """
 
-import html
 import json
-import re
-import tempfile
 import unittest
-from pathlib import Path
 
-from django.conf import settings
 from django.contrib.staticfiles.testing import StaticLiveServerTestCase
-from django.template import Context, Template
-from django.templatetags.static import static
-from django.test import TestCase, override_settings
+from django.test import TestCase
 from django.urls import reverse
 
 from core import headless_chrome
 from note_taking.models import Note
+from note_taking.tests.editor_page import PAGE_SETTINGS, run_editor_page
 
 DOC = r"""Texte $a+b$ fin.
 
@@ -42,20 +36,9 @@ Masse $$\qty{9.81}{m}$$ ici.
 """
 
 SCRIPT = """
-import { EditorState } from "@codemirror/state";
-import { EditorView } from "@codemirror/view";
-import { Language, defineLanguageFacet, ensureSyntaxTree } from "@codemirror/language";
-import { Strikethrough, Table, TaskList, parser } from "@lezer/markdown";
 import { findFormulas, formulaPreview } from "%(module)s";
 
-const tick = (ms = 100) => new Promise((resolve) => setTimeout(resolve, ms));
-const markdown = new Language(defineLanguageFacet(), parser.configure([TaskList, Strikethrough, Table]), [], "markdown");
-const view = new EditorView({
-  state: EditorState.create({ doc: %(doc)s, extensions: [markdown.extension, formulaPreview()] }),
-  parent: document.getElementById("editor"),
-});
-ensureSyntaxTree(view.state, view.state.doc.length, 5000);
-view.dispatch({});
+const view = createView(%(doc)s, [formulaPreview()]);
 await tick();
 const tooltip = () => document.getElementById("editor-badge-tooltip");
 const tex = () => tooltip()?.querySelector("annotation")?.textContent ?? null;
@@ -90,46 +73,25 @@ view.contentDOM.dispatchEvent(new MouseEvent("mousemove", { clientX: coords.left
 await tick(800);
 const hover = document.querySelector(".cm-tooltip-hover");
 result.hover = hover ? hover.querySelector("annotation")?.textContent ?? "" : null;
-document.body.insertAdjacentHTML("beforeend", '<pre id="out">' + JSON.stringify(result).replace(/&/g, "&amp;").replace(/</g, "&lt;") + "</pre>");
+report(result);
 """
-
-PAGE_DIR = Path(tempfile.mkdtemp())
 
 
 @unittest.skipUnless(headless_chrome.is_available(), "Chrome absent")
-@override_settings(STATICFILES_DIRS=[*settings.STATICFILES_DIRS, PAGE_DIR])
+@PAGE_SETTINGS
 class FormulaPreviewTests(StaticLiveServerTestCase):
     result: dict
 
     @classmethod
     def setUpClass(cls):
         super().setUpClass()
-        module = "note_taking/formula_preview.js"
-        importmap = Template(
-            "{% load vendor %}{% codemirror_importmap '" + module + "' %}"
-        ).render(Context())
-        classic = "".join(
-            f'<script src="{static(name)}"></script>'
-            for name in (
-                "vendor/katex/katex.min.js",
-                "note_taking/siunitx.js",
-                "note_taking/math.js",
-            )
+        cls.result = run_editor_page(
+            cls.live_server_url,
+            "formula_preview_test",
+            "note_taking/formula_preview.js",
+            SCRIPT.replace("%(doc)s", json.dumps(DOC)),
+            '<template id="badge-icon-formula"><svg></svg></template>',
         )
-        script = SCRIPT % {"module": static(module), "doc": json.dumps(DOC)}
-        (PAGE_DIR / "formula_preview_test.html").write_text(
-            '<!doctype html><meta charset="utf-8">'
-            f"{importmap}{classic}"
-            '<template id="badge-icon-formula"><svg></svg></template>'
-            f'<body><div id="editor"></div><script type="module">{script}</script>',
-            encoding="utf-8",
-        )
-        dom = headless_chrome.dump_url(
-            f"{cls.live_server_url}/static/formula_preview_test.html"
-        )
-        # Le dernier : le texte du script, dans la page, en contient un aussi.
-        found = re.findall(r'<pre id="out">(.*?)</pre>', dom, re.S)
-        cls.result = json.loads(html.unescape(found[-1])) if found else {}
 
     def test_formules_reperees_hors_code(self):
         self.assertEqual(
