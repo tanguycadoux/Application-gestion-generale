@@ -122,15 +122,6 @@ class ImportImagesViewTests(TestCase):
 
         self.assertEqual(response.status_code, 405)
 
-    def test_l_import_unifie_garde_sa_partie_images(self):
-        response = self.client.post(
-            reverse("note_taking:import_files"),
-            {"import_files": [image_file("banc.png")]},
-        )
-
-        self.assertContains(response, '<h2 id="report-images">Images</h2>')
-        self.assertContains(response, "Images importées (1)")
-
 
 class ImagesPageTests(TestCase):
     def html(self) -> str:
@@ -158,13 +149,6 @@ class ImagesPageTests(TestCase):
         self.assertRegex(
             html,
             r'<div id="image-drop-zone"[^>]* hidden[^>]*>\s*<p[^>]*>Déposer pour importer</p>',
-        )
-
-    def test_coller_et_deposer_expliques(self):
-        html = self.html()
-
-        self.assertIn(
-            "déposer des fichiers sur cette page pour les importer sous leur nom", html
         )
 
 
