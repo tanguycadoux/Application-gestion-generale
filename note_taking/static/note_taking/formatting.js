@@ -18,9 +18,11 @@ const PAIRS = ["(", "[", "{", "'", '"', "`"];
 const BEFORE = ")]}:;>.,";
 
 // Ce qui compte en cherchant une formule : caractère échappé, code dans la ligne, dollars.
-const MATH_TOKEN = /\\.|(`+)[^`]+\1|\$\$?/gs;
+// Aussi lus par formula_preview.js (#521), qui les recopie (`new RegExp`) : leur
+// `lastIndex` n'est pas partagé.
+export const MATH_TOKEN = /\\.|(`+)[^`]+\1|\$\$?/gs;
 // Une formule dans la ligne, comme au rendu (`INLINE_MATH_REGEX`).
-const INLINE_MATH = /\$(?![\s$])(?:[^$\\]|\\.)+?(?<!\s)\$(?!\d)/sy;
+export const INLINE_MATH = /\$(?![\s$])(?:[^$\\]|\\.)+?(?<!\s)\$(?!\d)/sy;
 
 /** Dans un bloc de code entre ``` ou ~~~, fermé ou non. */
 function inCodeBlock(state, pos) {
