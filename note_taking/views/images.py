@@ -5,6 +5,8 @@ liste (#321) et suppression des images inutilisées (#395)."""
 from pathlib import PurePosixPath
 
 from django.contrib import messages
+from django.db.models import Count, F
+from django.db.models.functions import Lower
 from django.http import FileResponse, JsonResponse
 from django.shortcuts import get_object_or_404, redirect, render
 from django.views.decorators.http import require_GET, require_POST
@@ -12,6 +14,7 @@ from django.views.generic import DetailView, ListView
 
 from core.exceptions import AppError
 from core.suggestions import rank_by_name
+from core.tables import Column, Sort, Sorting
 from images.exceptions import ImageError
 from images.models import Image
 from images.services import delete_image as delete_image_service
@@ -29,9 +32,26 @@ from ..unused_images import (
 )
 from ..unused_images import delete_unused_images as delete_unused_images_service
 
+IMAGE_SORTING = Sorting(
+    {
+        "name": Column(Lower("name")),
+        "created": Column(F("created_at"), descending_first=True),
+    },
+    default=Sort("name"),
+    ties=[F("name")],
+)
+# Les tris proposés, dans le menu de la page (#537).
+SORT_CHOICES = [
+    ("name", "Nom, de A à Z"),
+    ("-name", "Nom, de Z à A"),
+    ("-created", "Import, les plus récentes d'abord"),
+    ("created", "Import, les plus anciennes d'abord"),
+]
+
 
 class ImageList(ListView):
-    """Les images ; `?filter=unused` n'affiche que les inutilisées (#395)."""
+    """Les images ; `?filter=unused` n'affiche que les inutilisées (#395), `?q=`
+    celles dont le nom contient un texte et `?sort=` les trie (#537)."""
 
     model = Image
     context_object_name = "images"
@@ -40,16 +60,28 @@ class ImageList(ListView):
     def get(self, request, *args, **kwargs):
         self.unused = find_unused_images()
         self.unused_only = request.GET.get("filter") == "unused"
+        self.query = request.GET.get("q", "").strip()
+        self.sort = IMAGE_SORTING.read(request.GET.get("sort"))
         return super().get(request, *args, **kwargs)
 
     def get_queryset(self):
+        images = Image.objects.annotate(
+            note_count=Count("passages__note", distinct=True)
+        )
         if self.unused_only:
-            return self.unused.all
-        return super().get_queryset()
+            images = images.filter(pk__in=[image.pk for image in self.unused.all])
+        if self.query:
+            images = images.filter(name__icontains=self.query)
+        return IMAGE_SORTING.apply(images, self.sort)
 
     def get_context_data(self, **kwargs):
         context = super().get_context_data(**kwargs)
         context["unused_only"] = self.unused_only
+        context["oob"] = bool(self.request.htmx)
+        context["unused_pks"] = {image.pk for image in self.unused.all}
+        context["query"] = self.query
+        context["sort"] = self.sort.param
+        context["sort_choices"] = SORT_CHOICES
         context["image_count"] = Image.objects.count()
         context["unused_count"] = len(self.unused.all)
         context["not_deletable"] = not self.unused.deletable
@@ -59,6 +91,12 @@ class ImageList(ListView):
         context["delete_unused_confirm"] = confirm_text(self.unused)
         context["recent_kept"] = recent_kept_text(self.unused)
         return context
+
+    def get_template_names(self):
+        # Une réponse htmx ne remplace que les vignettes et le filtre (#537).
+        if self.request.htmx:
+            return ["note_taking/images_list_results.html"]
+        return super().get_template_names()
 
 
 class ImageDetail(DetailView):

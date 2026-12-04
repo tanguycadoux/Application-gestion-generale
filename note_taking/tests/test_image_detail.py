@@ -78,5 +78,5 @@ class ImageGridTests(TestCase):
         response = self.client.get(reverse("note_taking:images_list"))
 
         self.assertContains(response, 'role="list"')
-        self.assertContains(response, "minmax(180px,1fr)")
+        self.assertContains(response, "minmax(min(180px,100%),1fr)")
         self.assertContains(response, "<figure")

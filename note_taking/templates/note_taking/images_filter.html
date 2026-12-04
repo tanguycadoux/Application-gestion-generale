@@ -1,0 +1,7 @@
+{% comment %}Filtre « Toutes » / « Inutilisées » de la page des images (#395) : ses liens gardent la recherche et le tri ; avec `oob`, une réponse htmx le remplace seul (#537).{% endcomment %}
+<nav id="images-filter"{% if oob %} data-hx-swap-oob="true"{% endif %} aria-label="Images affichées" class="text-sm">
+    <ul class="flex gap-3">
+        <li><a href="{% querystring filter=None %}"{% if not unused_only %} aria-current="true" class="font-semibold"{% endif %}>Toutes ({{ image_count }})</a></li>
+        <li><a href="{% querystring filter="unused" %}"{% if unused_only %} aria-current="true" class="font-semibold"{% endif %}>Inutilisées ({{ unused_count }})</a></li>
+    </ul>
+</nav>

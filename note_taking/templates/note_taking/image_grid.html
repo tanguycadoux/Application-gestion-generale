@@ -1,16 +1,30 @@
-{% comment %}Vignettes d'images (`images`), vers leur page : liste des images et fiche d'un projet (#205).{% endcomment %}
+{% comment %}Vignettes d'images (`images`), vers leur page : liste des images et fiche d'un projet (#205).
+`details` : la légende donne aussi la date d'import et le nombre de notes qui utilisent l'image, ou « Inutilisée » si elle est dans `unused_pks` (page des images, #537).{% endcomment %}
+{% load ui %}
 {# role="list" : list-none retire la sémantique de liste dans certains navigateurs. #}
-<ul role="list" class="grid grid-cols-[repeat(auto-fill,minmax(180px,1fr))] gap-4">
+<ul role="list" class="grid grid-cols-[repeat(auto-fill,minmax(min(180px,100%),1fr))] gap-4">
     {% for img in images %}
         <li>
             <a class="block h-full rounded-lg p-2 hover:bg-blue-50" href="{% url 'note_taking:image_detail' img.pk %}">
                 <figure>
                     {% if img.file %}
-                        <img src="{{ img.file.url }}" alt="" loading="lazy" decoding="async" class="aspect-[4/3] w-full rounded-md bg-slate-100 object-contain">
+                        <img src="{{ img.file.url }}" alt="" loading="lazy" decoding="async" class="aspect-[4/3] w-full rounded-md border border-slate-200 bg-slate-100 object-contain">
                     {% else %}
                         <p class="text-red-800">Pas de fichier associé</p>
                     {% endif %}
-                    <figcaption class="mt-1 break-all text-sm">{{ img.name }}</figcaption>
+                    <figcaption class="mt-1 flex flex-col gap-0.5 text-sm">
+                        <span class="break-all">{{ img.name }}</span>
+                        {% if details %}
+                            <span class="flex flex-wrap items-center gap-x-2 text-xs text-slate-600">
+                                {% date_time img.created_at "court" %}
+                                {% if img.pk in unused_pks %}
+                                    <span class="rounded-full bg-slate-200 px-2 text-slate-800">Inutilisée</span>
+                                {% elif img.note_count %}
+                                    <span>{{ img.note_count }} note{{ img.note_count|pluralize }}</span>
+                                {% endif %}
+                            </span>
+                        {% endif %}
+                    </figcaption>
                 </figure>
             </a>
         </li>
