@@ -63,6 +63,7 @@ urlpatterns = [
     path("note_taking/note/<int:pk>/<slug:action>/", views.note_by_id),
     path("images/", views.ImageList.as_view(), name="images_list"),
     path("images/capture/", views.image_capture, name="image_capture"),
+    path("images/import/", views.import_images, name="import_images"),
     path("images/suggestions/", views.image_suggestions, name="image_suggestions"),
     path("images/<int:pk>/", views.ImageDetail.as_view(), name="image_detail"),
     path("images/<int:pk>/delete/", views.delete_image, name="delete_image"),

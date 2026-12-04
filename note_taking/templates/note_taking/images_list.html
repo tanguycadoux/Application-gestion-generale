@@ -1,14 +1,30 @@
 {% extends "note_taking/base.html" %}
-{% load static vendor %}
+{% load static ui vendor %}
 
 {% block title %}Liste des images{% endblock title %}
 
 {% block content %}
     <h1>Liste des images importées</h1>
 
-    {# Coller ou déposer une image l'importe (#196) : images_capture.js, sans lui rien ne change. #}
-    <div id="image-capture" data-capture-url="{% url 'note_taking:image_capture' %}" data-csrf="{{ csrf_token }}">
-        <p class="my-2 text-sm text-slate-600">Collez (Ctrl+V) ou déposez une image sur cette page pour l'importer.</p>
+    {# Importer des images sous leur nom d'origine (#321) ; le dépôt sur la page envoie ce formulaire (images_capture.js). #}
+    <section aria-label="Import" class="my-4 flex flex-col gap-2">
+        <form id="images-import" method="post" action="{% url 'note_taking:import_images' %}" enctype="multipart/form-data" class="flex flex-wrap items-end gap-2">
+            {% csrf_token %}
+            <p class="flex items-baseline gap-2">
+                <label for="import_images">Images à importer</label>
+                <input type="file" name="import_images" id="import_images" accept="image/*,.svg" multiple>
+            </p>
+            {% button "Importer des images" icon="upload" %}
+        </form>
+        {# Coller une image l'importe sous un nom généré (#196) : images_capture.js, sans lui rien ne change. #}
+        <div id="image-capture" data-capture-url="{% url 'note_taking:image_capture' %}" data-csrf="{{ csrf_token }}">
+            <p class="text-sm text-slate-600">Vous pouvez aussi déposer des fichiers sur cette page pour les importer sous leur nom, ou coller une image ({% kbd "Ctrl+V" %}) pour l'importer sous un nom généré.</p>
+        </div>
+    </section>
+
+    {# Visible pendant qu'un fichier est glissé au-dessus de la page : le dépôt importe, il n'ouvre pas le fichier. #}
+    <div id="image-drop-zone" hidden class="pointer-events-none fixed inset-4 z-40 flex items-center justify-center rounded-xl border-4 border-dashed border-blue-500 bg-blue-50/90">
+        <p class="text-2xl font-semibold text-blue-800">Déposer pour importer</p>
     </div>
 
     {% include "note_taking/image_grid.html" %}

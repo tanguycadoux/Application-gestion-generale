@@ -36,7 +36,6 @@ class ImportImageFilesTests(TestCase):
 
         return import_image_files(list(files))
 
-    @unittest.expectedFailure
     def test_images_importees_sous_leur_nom(self):
         report = self.run_import(image_file("schema.png"), image_file("banc.png"))
 
@@ -46,7 +45,6 @@ class ImportImageFilesTests(TestCase):
             {"banc.png", "schema.png"},
         )
 
-    @unittest.expectedFailure
     def test_nom_deja_pris_image_gardee(self):
         """La base fait foi, comme à l'import unifié : rien n'est remplacé."""
         existing = import_image(image_file("banc.png"))
@@ -57,7 +55,6 @@ class ImportImageFilesTests(TestCase):
         self.assertEqual(report.images_imported, [])
         self.assertEqual(Image.objects.get().pk, existing.pk)
 
-    @unittest.expectedFailure
     def test_fichier_qui_n_est_pas_une_image_refuse_avec_la_raison(self):
         report = self.run_import(SimpleUploadedFile("2025-11-24.qmd", b"# P\n"))
 
@@ -68,7 +65,6 @@ class ImportImageFilesTests(TestCase):
         self.assertEqual(report.created, [])
         self.assertEqual(report.ignored, [])
 
-    @unittest.expectedFailure
     def test_contenu_illisible_refuse(self):
         report = self.run_import(SimpleUploadedFile("faux.png", b"pas une image"))
 
@@ -87,7 +83,6 @@ class ImportImagesViewTests(TestCase):
         data = {"import_images": list(files)} if files else {}
         return self.client.post(reverse("note_taking:import_images"), data)
 
-    @unittest.expectedFailure
     def test_compte_rendu(self):
         import_image(image_file("banc.png"))
 
@@ -104,7 +99,6 @@ class ImportImagesViewTests(TestCase):
         self.assertContains(response, "<code>notes.txt</code>")
         self.assertContains(response, f'href="{reverse("note_taking:images_list")}"')
 
-    @unittest.expectedFailure
     def test_images_importees_ouvertes(self):
         """Sur cette page, les images importées sont ce qu'on vient chercher."""
         response = self.post(image_file("schema.png"))
@@ -114,7 +108,6 @@ class ImportImagesViewTests(TestCase):
             r"<details open>\s*<summary[^>]*>Images importées \(1\)",
         )
 
-    @unittest.expectedFailure
     def test_sans_fichier(self):
         response = self.post()
 
@@ -124,7 +117,6 @@ class ImportImagesViewTests(TestCase):
             ["Aucun fichier sélectionné."],
         )
 
-    @unittest.expectedFailure
     def test_post_seulement(self):
         response = self.client.get(reverse("note_taking:import_images"))
 
@@ -144,7 +136,6 @@ class ImagesPageTests(TestCase):
     def html(self) -> str:
         return self.client.get(reverse("note_taking:images_list")).content.decode()
 
-    @unittest.expectedFailure
     def test_formulaire_d_import(self):
         html = self.html()
 
@@ -161,7 +152,6 @@ class ImagesPageTests(TestCase):
         self.assertIn('<label for="import_images">', html)
         self.assertIn("Importer des images</button>", html)
 
-    @unittest.expectedFailure
     def test_zone_de_depot_annoncee_et_cachee(self):
         html = self.html()
 
@@ -170,11 +160,12 @@ class ImagesPageTests(TestCase):
             r'<div id="image-drop-zone"[^>]* hidden[^>]*>\s*<p[^>]*>Déposer pour importer</p>',
         )
 
-    @unittest.expectedFailure
     def test_coller_et_deposer_expliques(self):
         html = self.html()
 
-        self.assertIn("déposez des fichiers sur cette page", html)
+        self.assertIn(
+            "déposer des fichiers sur cette page pour les importer sous leur nom", html
+        )
 
 
 # Le script de test : la page des images, puis un fichier glissé, déposé, et un collé.
@@ -189,10 +180,11 @@ form.addEventListener("submit", (event) => {
   event.preventDefault();
   result.submitted.push([...input.files].map((f) => f.name));
 });
-// Le collage passe toujours par l'import des captures, sous un nom généré (#196).
-window.fetch = async (url, options) => {
+// Le collage passe toujours par l'import des captures, sous un nom généré (#196). Sans
+// réponse, la page ne se recharge pas.
+window.fetch = (url, options) => {
   result.uploads.push({ url, name: options.body.get("image").name });
-  return new Response("{}", { status: 400 });
+  return new Promise(() => {});
 };
 await tick(300);
 const files = () => {
@@ -244,7 +236,6 @@ class DropZoneInChromeTests(StaticLiveServerTestCase):
         found = re.search(r'<pre id="out">(.*?)</pre>', dom, re.S)
         return json.loads(html.unescape(found[1])) if found else {}
 
-    @unittest.expectedFailure
     def test_deposer_des_fichiers_les_importe_sous_leur_nom(self):
         result = self.run_page()
 
@@ -257,7 +248,6 @@ class DropZoneInChromeTests(StaticLiveServerTestCase):
         # Tous les fichiers déposés : un refus s'affiche avec sa raison au compte rendu.
         self.assertEqual(result["submitted"], [["schema.png", "notes.txt"]])
 
-    @unittest.expectedFailure
     def test_coller_importe_toujours_une_capture(self):
         result = self.run_page()
 

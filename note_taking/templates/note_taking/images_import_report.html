@@ -1,0 +1,19 @@
+{% extends "note_taking/base.html" %}
+{% load ui %}
+
+{% block title %}Compte rendu d'import d'images{% endblock title %}
+
+{% block content %}
+    <article class="flex flex-col gap-4">
+        <h1>Compte rendu de l'import d'images</h1>
+
+        <section aria-label="Images" class="flex flex-col gap-2">
+            {% include "note_taking/import_report_images.html" with open_imported=True %}
+        </section>
+
+        <p>
+            {% url 'note_taking:images_list' as url %}
+            {% button "Retour à la liste des images" icon="arrow_back" href=url variant="ghost" %}
+        </p>
+    </article>
+{% endblock content %}

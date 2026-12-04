@@ -296,6 +296,7 @@ Un chemin est une suite de niveaux sous un projet : « Réunion › Préparation
 - Une image est référencée dans une note par son **nom de fichier**, quel que soit le dossier écrit. À l'analyse, la référence devient `image:<pk>` dans le contenu du passage.
 - Le nom se tire du chemin par une seule fonction, `rendering.images.image_name`, commune à l'analyse, au rendu et à l'export (#220) : dossier ignoré, `\` traité comme `/`, et `None` pour une URL externe (`http(s)://`, `data:`, chemin absolu). Une image sur un autre serveur n'est pas chargée : le rendu en fait un lien vers son adresse (`remote_images_as_links`).
 - Le **format** (vectoriel ou matriciel) se déduit de l'extension du fichier (`is_vector`), l'**origine** de la présence d'une source (`is_editable`) : ce sont deux notions indépendantes, sans champ dédié.
+- **Import depuis la page des images** (#321) : le bouton et le dépôt de fichiers envoient le même formulaire (`importing.import_image_files`), qui garde le nom d'origine et partage avec l'import unifié la règle « la base fait foi » et le compte rendu (`import_report_images.html`). Seul un collage, sans vrai nom de fichier, reçoit un nom généré (`captures.py`, #196).
 - Le lien vers les images est porté par le **passage**, là où l'image est utilisée (texte sans projet compris, #385) : on sait dans quel projet, sujet et avec quels tags elle apparaît. `Note.images` en est déduit.
 
 ### Liens entre notes (#206, #207)

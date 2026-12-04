@@ -85,6 +85,41 @@ def import_files(files: Iterable[File]) -> ImportReport:
         else:
             report.ignored.append(file.name or "")
 
+    add_images(images, report)
+
+    for note_file in sorted(notes, key=lambda f: f.name or ""):
+        try:
+            import_note(note_file, report)
+        except AppError as e:
+            report.failed.append((note_file.name or "", str(e)))
+
+    return report
+
+
+def import_image_files(files: Iterable[File]) -> ImportReport:
+    """Import depuis la page des images (#321) : chaque image sous son nom d'origine,
+    comme à l'import unifié ; un autre fichier est refusé, avec sa raison."""
+    report = ImportReport()
+    images: list[File] = []
+    for file in files:
+        name = PurePosixPath(file.name or "").name
+        if PurePosixPath(name).suffix.lower() in IMAGE_EXTENSIONS:
+            images.append(file)
+        else:
+            report.images_failed.append(
+                (
+                    name,
+                    "Ce fichier n'est pas une image (.png, .jpg, .gif, .webp, .bmp, "
+                    ".svg)\xa0: il n'a pas été importé.",
+                )
+            )
+    add_images(images, report)
+    return report
+
+
+def add_images(images: list[File], report: ImportReport) -> None:
+    """Importe les images par ordre de nom ; une image déjà en base sous ce nom est
+    gardée, un fichier illisible refusé."""
     for image in sorted(images, key=lambda f: f.name or ""):
         name = PurePosixPath(image.name or "").name
         if Image.objects.filter(name=name).exists():
@@ -96,14 +131,6 @@ def import_files(files: Iterable[File]) -> ImportReport:
             report.images_failed.append((name, str(e)))
         else:
             report.images_imported.append(name)
-
-    for note_file in sorted(notes, key=lambda f: f.name or ""):
-        try:
-            import_note(note_file, report)
-        except AppError as e:
-            report.failed.append((note_file.name or "", str(e)))
-
-    return report
 
 
 def import_note(file: File, report: ImportReport) -> None:

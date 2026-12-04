@@ -1,9 +1,9 @@
 """Pages et actions des images : liste, détail, suppression, suggestions de
-l'éditeur (#90) et image collée ou déposée (#196)."""
+l'éditeur (#90), image collée (#196) et images importées depuis la liste (#321)."""
 
 from django.contrib import messages
 from django.http import FileResponse, JsonResponse
-from django.shortcuts import get_object_or_404, redirect
+from django.shortcuts import get_object_or_404, redirect, render
 from django.views.decorators.http import require_GET, require_POST
 from django.views.generic import DetailView, ListView
 
@@ -14,6 +14,7 @@ from images.models import Image
 from images.services import delete_image as delete_image_service
 from images.services import download_filename
 
+from .. import importing
 from ..captures import import_capture
 from ..models import Note
 
@@ -114,4 +115,19 @@ def download_image(request, pk: int):
         image.file.open("rb"),
         as_attachment=True,
         filename=download_filename(image, request.GET.get("name", "")),
+    )
+
+
+@require_POST
+def import_images(request):
+    """Importe les images choisies ou déposées sur la page des images (#321), sous
+    leur nom d'origine, puis le compte rendu."""
+    files = request.FILES.getlist("import_images")
+    if not files:
+        messages.warning(request, "Aucun fichier sélectionné.")
+        return redirect("note_taking:images_list")
+    return render(
+        request,
+        "note_taking/images_import_report.html",
+        {"report": importing.import_image_files(files)},
     )

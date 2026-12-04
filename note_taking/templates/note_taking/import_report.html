@@ -46,26 +46,7 @@
         <section aria-labelledby="report-images" class="flex flex-col gap-2">
             <h2 id="report-images">Images</h2>
 
-            <details>
-                <summary class="cursor-pointer font-semibold">Images importées ({{ report.images_imported|length }})</summary>
-                {% include "note_taking/import_report_names.html" with names=report.images_imported %}
-            </details>
-
-            <details>
-                <summary class="cursor-pointer font-semibold">Images gardées, déjà en base sous ce nom ({{ report.images_kept|length }})</summary>
-                {% include "note_taking/import_report_names.html" with names=report.images_kept %}
-            </details>
-
-            {% if report.images_failed %}
-                <details open>
-                    <summary class="cursor-pointer font-semibold text-red-800">Images en erreur ({{ report.images_failed|length }})</summary>
-                    <ul class="list-disc pl-6">
-                        {% for name, error in report.images_failed %}
-                            <li><code>{{ name }}</code> : {{ error }}</li>
-                        {% endfor %}
-                    </ul>
-                </details>
-            {% endif %}
+            {% include "note_taking/import_report_images.html" %}
         </section>
 
         {% if report.ignored %}
