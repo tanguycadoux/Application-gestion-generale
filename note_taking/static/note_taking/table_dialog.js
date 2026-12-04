@@ -87,9 +87,11 @@ function reindent(text, indent) {
 
 /**
  * Ouvre le tableau à la position `pos` de l'éditeur de la note. `createEditor(doc, extensions)`
- * crée l'éditeur de la fenêtre, semblable à celui de la note (`editor.js`).
+ * crée l'éditeur de la fenêtre, semblable à celui de la note (`editor.js`). `returnFocus` :
+ * l'élément qui reprend le focus à la fermeture (la pastille du tableau, #522), s'il est
+ * encore dans la page ; sinon l'éditeur de la note.
  */
-export function openTableDialog(noteView, pos, createEditor) {
+export function openTableDialog(noteView, pos, createEditor, { returnFocus = null } = {}) {
     const block = tableBlockAt(noteView.state, pos);
     const template = document.getElementById("table-dialog-template");
     if (!block || !template) return;
@@ -226,7 +228,9 @@ export function openTableDialog(noteView, pos, createEditor) {
         if (toasts) document.body.append(toasts);
         tableView.destroy();
         dialog.remove();
-        noteView.focus();
+        // Une pastille redessinée (le tableau a changé) n'est plus dans la page.
+        if (returnFocus?.isConnected) returnFocus.focus();
+        else noteView.focus();
     }, { once: true });
     document.addEventListener("keydown", shortcuts, true);
     document.addEventListener("keydown", keydown);

@@ -83,23 +83,19 @@ class TableBadgesTests(StaticLiveServerTestCase):
             '<template id="badge-icon-table"><svg></svg></template>',
         )
 
-    @unittest.expectedFailure
     def test_une_pastille_par_tableau_sur_son_en_tete(self):
         """Légende comprise, une seule pastille ; rien dans un bloc de code."""
         self.assertEqual([b["line"] for b in self.result["badges"]], [3, 11])
 
-    @unittest.expectedFailure
     def test_bouton_nomme_avec_son_icone(self):
         for badge in self.result["badges"]:
             self.assertEqual(badge["label"], "Éditer le tableau")
             self.assertEqual(badge["type"], "button")
             self.assertTrue(badge["icon"])
 
-    @unittest.expectedFailure
     def test_clic_ouvre_le_bon_tableau(self):
         self.assertEqual(self.result["calls"], [{"line": 11, "fromBadge": True}])
 
-    @unittest.expectedFailure
     def test_la_pastille_suit_son_tableau(self):
         self.assertEqual(self.result["afterTyping"], {"line": 13, "fromBadge": True})
 
@@ -110,7 +106,6 @@ class TableBadgesWiringTests(SimpleTestCase):
     def read(self, name: str) -> str:
         return (STATIC_DIR / name).read_text(encoding="utf-8")
 
-    @unittest.expectedFailure
     def test_seul_l_editeur_de_la_note_en_a(self):
         """Pas dans la fenêtre d'édition d'un tableau : seulement dans les extensions
         propres à l'éditeur de la note, pas dans `createEditor`."""
@@ -120,7 +115,6 @@ class TableBadgesWiringTests(SimpleTestCase):
         self.assertEqual(script.count("tableBadges("), 1)
         self.assertIn("tableBadges(", own)
 
-    @unittest.expectedFailure
     def test_focus_rendu_a_la_pastille(self):
         script = self.read("table_dialog.js")
 
@@ -129,7 +123,6 @@ class TableBadgesWiringTests(SimpleTestCase):
 
 
 class TableBadgesPageTests(TestCase):
-    @unittest.expectedFailure
     def test_icone_de_la_pastille_dans_le_gabarit(self):
         note = Note.objects.create(date="2025-11-24", body="# P\n")
 
