@@ -139,12 +139,15 @@ class FormulaPreviewTests(StaticLiveServerTestCase):
         self.assertEqual(self.result["hover"], "a+b")
 
 
-class FormulaPreviewPageTests(TestCase):
-    def test_icone_de_la_pastille_dans_le_gabarit(self):
+class BadgeIconsPageTests(TestCase):
+    def test_icones_des_pastilles_dans_le_gabarit(self):
+        """Formule en bloc (#521) et tableau (#522) : clonées par badges.js."""
         note = Note.objects.create(date="2025-11-24", body="# P\n")
 
         page = self.client.get(
             reverse("note_taking:edit_note", args=[note.date])
         ).content.decode()
 
-        self.assertIn('<template id="badge-icon-formula">', page)
+        for icon in ("formula", "table"):
+            with self.subTest(icon=icon):
+                self.assertRegex(page, rf'<template id="badge-icon-{icon}">\s*<svg')

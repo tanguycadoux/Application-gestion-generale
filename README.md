@@ -485,11 +485,11 @@ Milestones terminés :
 | M26 · Éditeur : tableaux et mise en forme | paires fermées toutes seules, Ctrl+B / I / U et souligné au rendu ; lignes, colonnes et dimensions d'un tableau au clic droit ; tableau édité dans une fenêtre à part, retour à la ligne rétabli dans l'éditeur ; élément qui suit une sous-liste rendu à son niveau |
 | M22 · Import et export (suite) | réimport d'une note déjà en base : les deux versions comparées, avec leurs différences, et la version importée gardée sur demande ; import du fichier d'une note depuis sa page, avec le même compte rendu |
 | M30 · Affichage : petits écrans et images | menu ouvert par-dessus le contenu sous 640 px ; semaine du calendrier agrandie avec sa case la plus haute, « + N autres » entier dans Firefox ; image d'une note agrandie au clic, zoomable, parcourue d'image en image et téléchargée sous le nom de sa légende |
+| M31 · Éditeur : formules et tableaux | grandeurs et unités de siunitx (`\qty`, `\unit`, `\num`) dans les formules, nombres à la française ; modèles LaTeX à champs (clic droit et suggestions après `\`, avec leur rendu) ; pastille d'une formule en bloc qui montre son rendu, rouge si elle est invalide, et rendu au survol d'une formule dans la ligne ; pastille d'un tableau qui ouvre sa fenêtre d'édition |
 
 Évolutions planifiées, dans l'ordre :
 
 | Milestone | Contenu |
 |---|---|
-| M31 · Éditeur : formules et tableaux | modèles LaTeX à insérer avec champs à remplir, grandeurs et unités à la manière de siunitx ; pastilles pour voir le rendu d'une formule en bloc au survol et ouvrir la fenêtre d'édition d'un tableau |
 | M17 · Éditeur d'images | création et modification d'images vectorielles et matricielles, renommage d'une image dans les notes, import depuis la liste, suppression des images inutilisées |
 | M18 · Assistant local | IA optionnelle et 100 % locale : résumé d'un projet et de la semaine, questions sur les notes, correction orthographique, tâches suggérées |
