@@ -110,3 +110,46 @@ class DeleteImageTests(TestCase):
 
         self.assertTrue(Image.objects.filter(pk=image.pk).exists())
         self.assertTrue(image.file.storage.exists(image.file.name))
+
+
+@override_settings(MEDIA_ROOT=DELETE_MEDIA_ROOT)
+class DeleteImagesTests(TestCase):
+    """Suppression groupée (#395) : en tout ou rien."""
+
+    def use(self, image: Image) -> None:
+        from core.models import Project
+        from note_taking.models import Note, Passage, PassageImageLink
+
+        note = Note.objects.create(date="2025-11-24")
+        part = Passage.objects.create(
+            note=note, project=Project.objects.create(name="P")
+        )
+        PassageImageLink.objects.create(passage=part, image=image)
+
+    def test_images_supprimees_avec_leurs_fichiers(self):
+        from images.services import delete_images
+
+        images = [import_image(image_file(f"{n}.png", n)) for n in ("a", "b")]
+        files = [(i.file.storage, i.file.name) for i in images]
+
+        with self.captureOnCommitCallbacks(execute=True):
+            delete_images(images)
+
+        self.assertFalse(Image.objects.exists())
+        for storage, name in files:
+            self.assertFalse(storage.exists(name))
+
+    def test_tout_ou_rien_si_une_image_est_utilisee(self):
+        from images.exceptions import ImageInUseError
+        from images.services import delete_images
+
+        libre = import_image(image_file("libre.png", "libre"))
+        utilisee = import_image(image_file("utilisee.png", "utilisee"))
+        self.use(utilisee)
+
+        with self.captureOnCommitCallbacks(execute=True):
+            with self.assertRaisesMessage(ImageInUseError, "utilisee.png"):
+                delete_images([libre, utilisee])
+
+        self.assertEqual(Image.objects.count(), 2)
+        self.assertTrue(libre.file.storage.exists(libre.file.name))

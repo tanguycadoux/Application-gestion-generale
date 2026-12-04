@@ -1,5 +1,5 @@
 {% extends "note_taking/base.html" %}
-{% load static vendor %}
+{% load static ui vendor %}
 
 {% block title %}Liste des images{% endblock title %}
 
@@ -9,6 +9,25 @@
     {# Coller ou déposer une image l'importe (#196) : images_capture.js, sans lui rien ne change. #}
     <div id="image-capture" data-capture-url="{% url 'note_taking:image_capture' %}" data-csrf="{{ csrf_token }}">
         <p class="my-2 text-sm text-slate-600">Collez (Ctrl+V) ou déposez une image sur cette page pour l'importer.</p>
+    </div>
+
+    {# Images inutilisées (#395) : le filtre montre ce qui partira, le bouton les supprime d'un coup ; les récentes (moins de 24 h) sont gardées. #}
+    <div class="my-3 flex flex-wrap items-center justify-between gap-x-8 gap-y-2">
+        <nav aria-label="Images affichées" class="text-sm">
+            <ul class="flex gap-3">
+                <li><a href="{% querystring filter=None %}"{% if not unused_only %} aria-current="true" class="font-semibold"{% endif %}>Toutes ({{ image_count }})</a></li>
+                <li><a href="{% querystring filter="unused" %}"{% if unused_only %} aria-current="true" class="font-semibold"{% endif %}>Inutilisées ({{ unused_count }})</a></li>
+            </ul>
+        </nav>
+        <div class="flex flex-col items-end">
+            {% url 'note_taking:delete_unused_images' as url %}
+            {% confirm_button delete_unused_label id="delete-unused-images" icon="delete" message=delete_unused_confirm action=url disabled=not_deletable describedby="unused-images-none" %}
+            {% if not_deletable %}
+                <p id="unused-images-none" class="max-w-64 text-right text-sm text-slate-600">{% if recent_kept %}Aucune image inutilisée à supprimer : {{ recent_kept }}{% else %}Aucune image inutilisée.{% endif %}</p>
+            {% elif recent_kept %}
+                <p class="max-w-64 text-right text-sm text-slate-600">{{ recent_kept }} Une image est gardée 24 h après son import.</p>
+            {% endif %}
+        </div>
     </div>
 
     {% include "note_taking/image_grid.html" %}
