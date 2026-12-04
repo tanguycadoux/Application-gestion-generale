@@ -1,6 +1,7 @@
 """Page des images : légendes, tri et recherche par nom (#537)."""
 
 import re
+import unittest
 from datetime import timedelta
 
 from django.urls import reverse
@@ -94,3 +95,56 @@ class ImagesListTests(UnusedImagesTestCase):
 
         self.assertIn("banc.png", html)
         self.assertNotIn("Inutilisée", html)
+
+
+class ImagesListLiveUpdateTests(UnusedImagesTestCase):
+    """La liste suit la saisie, comme la recherche de notes : htmx ne remplace que les
+    vignettes et met l'adresse à jour."""
+
+    def setUp(self):
+        self.image("banc.png")
+        self.image("schema.png")
+
+    @unittest.expectedFailure
+    def test_formulaire_envoye_pendant_la_saisie(self):
+        html = self.page()
+        url = reverse("note_taking:images_list")
+
+        self.assertRegex(
+            html,
+            r'<form [^>]*role="search"[^>]*'
+            + f'data-hx-get="{url}" data-hx-target="#images-results" '
+            'data-hx-push-url="true" '
+            'data-hx-trigger="input delay:300ms, change delay:200ms"',
+        )
+        self.assertRegex(html, r'<div id="images-results" aria-live="polite">')
+
+    @unittest.expectedFailure
+    def test_reponse_htmx_les_vignettes_seulement(self):
+        response = self.client.get(
+            reverse("note_taking:images_list") + "?q=sche",
+            headers={"HX-Request": "true"},
+        )
+        html = response.content.decode()
+
+        self.assertNotIn("<html", html)
+        self.assertNotIn('role="search"', html)
+        self.assertEqual(names(html), ["schema.png"])
+
+    @unittest.expectedFailure
+    def test_reponse_htmx_met_a_jour_les_liens_du_filtre(self):
+        """Les liens « Toutes » et « Inutilisées » gardent la recherche en cours."""
+        response = self.client.get(
+            reverse("note_taking:images_list") + "?q=sche",
+            headers={"HX-Request": "true"},
+        )
+        html = response.content.decode()
+
+        self.assertRegex(html, r'<nav id="images-filter" data-hx-swap-oob="true"')
+        self.assertIn('href="?q=sche&amp;filter=unused"', html)
+
+    def test_page_complete_sans_htmx(self):
+        html = self.page("?q=sche")
+
+        self.assertIn("<html", html)
+        self.assertEqual(names(html), ["schema.png"])
