@@ -24,6 +24,7 @@ from .images import (
     download_image,
     image_capture,
     image_suggestions,
+    rename_image,
 )
 from .notes import (
     NoteDetail,
@@ -82,5 +83,6 @@ __all__ = [
     "project_rename_review",
     "quick_capture",
     "regroup_review",
+    "rename_image",
     "rename_saved_search",
 ]

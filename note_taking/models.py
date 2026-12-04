@@ -23,6 +23,7 @@ class Note(models.Model):
         CAPTURE = "capture", "la capture rapide"
         PATH_RENAME = "path_rename", "le renommage d'un chemin"
         PROJECT_RENAME = "project_rename", "le renommage d'un projet"
+        IMAGE_RENAME = "image_rename", "le renommage d'une image"
         REGROUP = "regroup", "le regroupement des titres répétés"
         # Plus écrit depuis #134 (l'import passe par le choix de la version importée) :
         # gardé pour les notes que ce remplacement a modifiées en dernier.
