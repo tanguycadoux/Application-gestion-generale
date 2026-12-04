@@ -23,6 +23,7 @@ import { formulaPreview } from "./formula_preview.js";
 import { followMerges } from "./merge.js";
 import { createOutline } from "./outline.js";
 import { suggestions } from "./suggestions.js";
+import { tableBadges } from "./table_badges.js";
 import { openTableDialog } from "./table_dialog.js";
 
 // Sans @codemirror/lang-markdown, qui fait charger l'analyseur HTML : seul l'analyseur
@@ -211,6 +212,10 @@ function mountEditor(textarea) {
             hangingIndent,
             // Rendu d'une formule au survol : pastille d'une formule en bloc (#521).
             formulaPreview(),
+            // Pastille d'un tableau, qui ouvre sa fenêtre (#522) ; pas dans la fenêtre même.
+            tableBadges((noteView, pos, button) =>
+                openTableDialog(noteView, pos, createEditor, { returnFocus: button }),
+            ),
             EditorView.lineWrapping,
             // Entrée continue les listes (lists.js) avant de passer à la ligne.
             keymap.of(listKeymap),
