@@ -387,6 +387,8 @@ Les images sont gérées par l'app `images` (modèle `Image`) ; leurs pages rest
 
 Chaque passage est lié aux images qu'il utilise (liens recalculés à chaque enregistrement de la note). Une image utilisée par une note ne peut pas être supprimée.
 
+**Renommer une image** (#197) : depuis sa page, « Renommer » change son nom (l'extension reste) et réécrit ses références dans toutes les notes, quel que soit le dossier écrit, légende et attributs gardés ; le fichier ne change pas. Un nom déjà pris par une autre image (casse ignorée), vide, ou contenant une espace ou l'un des caractères `\ / : * ? " < > | ( ) [ ] # %` est refusé. Le message dit combien de références ont été réécrites, dans combien de notes.
+
 ### Liens entre notes
 
 Une note en cite une autre par un lien Markdown ordinaire vers sa date (#206) :

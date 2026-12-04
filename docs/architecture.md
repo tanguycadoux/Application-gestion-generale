@@ -132,6 +132,7 @@ Un seul mécanisme pour les tableaux de toutes les apps, calqué sur `research-p
 | `qmd/files.py` | lecture des fichiers `.qmd`, séparation du bloc d'en-tête (`split_front_matter`) |
 | `services.py` | import, mise à jour, génération des passages et de leurs liens vers les images et vers d'autres notes (accès à la base) |
 | `qmd/links.py` | liens d'un texte vers d'autres notes, `[texte](AAAA-MM-JJ.qmd#ancre)` (#206), hors code ; **sans accès à la base** |
+| `image_renaming.py` | renommage d'une image (#197) : références réécrites dans les notes, passages recalculés |
 | `excerpts.py` | extraits de notes en texte : une ligne sans les marques du Markdown, premiers mots d'une section (#376) |
 | `quick_capture.py` | capture rapide dans la note du jour (#386) : plan, place et texte de la ligne ajoutée |
 | `note_citations.py` | les passages qui citent une note (#207), avec l'adresse de leur titre et un extrait, pour la page de la note |
@@ -297,6 +298,7 @@ Un chemin est une suite de niveaux sous un projet : « Réunion › Préparation
 - Le nom se tire du chemin par une seule fonction, `rendering.images.image_name`, commune à l'analyse, au rendu et à l'export (#220) : dossier ignoré, `\` traité comme `/`, et `None` pour une URL externe (`http(s)://`, `data:`, chemin absolu). Une image sur un autre serveur n'est pas chargée : le rendu en fait un lien vers son adresse (`remote_images_as_links`).
 - Le **format** (vectoriel ou matriciel) se déduit de l'extension du fichier (`is_vector`), l'**origine** de la présence d'une source (`is_editable`) : ce sont deux notions indépendantes, sans champ dédié.
 - Le lien vers les images est porté par le **passage**, là où l'image est utilisée (texte sans projet compris, #385) : on sait dans quel projet, sujet et avec quels tags elle apparaît. `Note.images` en est déduit.
+- **Renommer une image** (#197, `note_taking/image_renaming.py`, `images.services.new_image_name`) : depuis sa page de détail (POST `note_taking:rename_image`), sans bilan. Le nom change en base, puis le texte de **toutes** les notes est réécrit là où l'analyse lie l'image (même motif et même `image_name` que `replace_image_paths`, code compris : une référence gardée sous l'ancien nom ferait échouer l'enregistrement suivant). Seul le nom du fichier change dans la référence : dossier écrit, légende (même si elle reprend l'ancien nom) et attributs restent. Le fichier stocké ne bouge pas, l'extension non plus (écrite à la fin du nouveau nom, elle n'est pas doublée). Refusés : nom vide, actuel, ou d'une autre image **casse ignorée** (l'archive exportée peut être dézippée sous Windows ; changer la casse seule est permis), point au début ou à la fin, espace et `\ / : * ? " < > | ( ) [ ] # %`, qui couperaient la référence Markdown ou changeraient l'adresse. Tout ou rien : une note qui ne s'analyse plus annule tout, image comprise. Les notes réécrites portent la source `image_rename` (#468) ; le compte rendu donne le nombre de références et de notes réécrites.
 
 ### Liens entre notes (#206, #207)
 
