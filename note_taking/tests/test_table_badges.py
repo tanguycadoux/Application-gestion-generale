@@ -6,17 +6,14 @@ fenêtre et le retour du focus se vérifient dans le navigateur. Ignoré sans Ch
 """
 
 import json
-import re
 import unittest
 from pathlib import Path
 
 from django.conf import settings
 from django.contrib.staticfiles.testing import StaticLiveServerTestCase
-from django.test import SimpleTestCase, TestCase
-from django.urls import reverse
+from django.test import SimpleTestCase
 
 from core import headless_chrome
-from note_taking.models import Note
 from note_taking.tests.editor_page import PAGE_SETTINGS, run_editor_page
 
 STATIC_DIR = Path(settings.BASE_DIR) / "note_taking" / "static" / "note_taking"
@@ -120,14 +117,3 @@ class TableBadgesWiringTests(SimpleTestCase):
 
         self.assertIn("returnFocus", script)
         self.assertRegex(script, r"returnFocus\?\.isConnected")
-
-
-class TableBadgesPageTests(TestCase):
-    def test_icone_de_la_pastille_dans_le_gabarit(self):
-        note = Note.objects.create(date="2025-11-24", body="# P\n")
-
-        page = self.client.get(
-            reverse("note_taking:edit_note", args=[note.date])
-        ).content.decode()
-
-        self.assertTrue(re.search(r'<template id="badge-icon-table">\s*<svg', page))

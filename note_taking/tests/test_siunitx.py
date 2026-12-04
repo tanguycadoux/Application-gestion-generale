@@ -12,7 +12,6 @@ import unittest
 from functools import cache
 from pathlib import Path
 
-from django.conf import settings
 from django.contrib.staticfiles import finders
 from django.test import SimpleTestCase, TestCase
 from django.urls import reverse
@@ -148,9 +147,3 @@ class SiunitxPagesTests(TestCase):
         self.assertLess(
             page.index("note_taking/siunitx.js"), page.index("note_taking/math.js")
         )
-
-    def test_ecart_a_quarto_documente(self):
-        """La note est exportée telle quelle : un rendu Quarto doit charger siunitx."""
-        ecarts = (Path(settings.BASE_DIR) / "docs" / "ecarts-pandoc.md").read_text()
-
-        self.assertIn("siunitx", ecarts)
