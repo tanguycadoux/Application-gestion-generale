@@ -1,5 +1,7 @@
-"""Pages et actions des images : liste, détail, suppression, suggestions de
-l'éditeur (#90) et image collée ou déposée (#196)."""
+"""Pages et actions des images : liste, détail, suppression, renommage (#197),
+suggestions de l'éditeur (#90) et image collée ou déposée (#196)."""
+
+from pathlib import PurePosixPath
 
 from django.contrib import messages
 from django.http import FileResponse, JsonResponse
@@ -15,6 +17,7 @@ from images.services import delete_image as delete_image_service
 from images.services import download_filename
 
 from ..captures import import_capture
+from ..image_renaming import rename_image as rename_image_service
 from ..models import Note
 
 
@@ -36,6 +39,10 @@ class ImageDetail(DetailView):
             .distinct()
             .order_by("date")
         )
+        # Le renommage (#197) change le nom, pas l'extension.
+        name = PurePosixPath(self.object.name)
+        context["name_stem"] = name.stem if name.suffix else name.name
+        context["name_suffix"] = name.suffix
         return context
 
 
@@ -51,6 +58,19 @@ def delete_image(request, pk):
         return redirect("note_taking:image_detail", pk=pk)
     messages.success(request, f"L'image « {name} » est supprimée.")
     return redirect("note_taking:images_list")
+
+
+@require_POST
+def rename_image(request, pk):
+    """Renomme une image et réécrit ses références dans les notes (#197)."""
+    image = get_object_or_404(Image, pk=pk)
+    try:
+        report = rename_image_service(image, request.POST.get("name", ""))
+    except AppError as e:
+        messages.error(request, str(e))
+    else:
+        messages.success(request, report)
+    return redirect("note_taking:image_detail", pk=pk)
 
 
 @require_GET

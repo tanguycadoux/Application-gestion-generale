@@ -5,8 +5,6 @@ renommer, c'est changer ce nom en base et réécrire les références des notes.
 fichier stocké ne bouge pas.
 """
 
-import unittest
-
 from django.contrib.messages import get_messages
 from django.test import SimpleTestCase, TestCase
 from django.urls import reverse
@@ -23,7 +21,6 @@ def rewrite(body: str, old: str, new: str) -> tuple[str, int]:
 
 
 class RewriteReferencesTests(SimpleTestCase):
-    @unittest.expectedFailure
     def test_dossier_legende_et_attributs_gardes(self):
         body = (
             "![Le banc](images/banc.png){width=50%}\n"
@@ -41,14 +38,12 @@ class RewriteReferencesTests(SimpleTestCase):
             ),
         )
 
-    @unittest.expectedFailure
     def test_legende_qui_reprend_l_ancien_nom_inchangee(self):
         self.assertEqual(
             rewrite("![banc.png](images/banc.png)", "banc.png", "b.png"),
             ("![banc.png](images/b.png)", 1),
         )
 
-    @unittest.expectedFailure
     def test_autres_images_liens_et_url_externes_intacts(self):
         body = (
             "![](images/banc2.png) ![](images/grand-banc.png)\n"
@@ -80,7 +75,6 @@ class RenameImageTests(TestCase):
     def messages(self, response) -> list[tuple[str, str]]:
         return [(m.level_tag, m.message) for m in get_messages(response.wsgi_request)]
 
-    @unittest.expectedFailure
     def test_renomme_et_reecrit_les_notes(self):
         first = self.note(
             "2026-11-25",
@@ -126,7 +120,6 @@ class RenameImageTests(TestCase):
             ],
         )
 
-    @unittest.expectedFailure
     def test_image_inutilisee(self):
         response = self.rename("banc")
 
@@ -143,7 +136,6 @@ class RenameImageTests(TestCase):
             ],
         )
 
-    @unittest.expectedFailure
     def test_une_reference_dans_une_note(self):
         self.note("2026-11-25", "![](images/capture-2026-11-25-180948.png)")
 
@@ -155,28 +147,24 @@ class RenameImageTests(TestCase):
             "1 référence réécrite dans 1 note.",
         )
 
-    @unittest.expectedFailure
     def test_extension_gardee_meme_ecrite(self):
         self.rename("  banc.png  ")
 
         self.image.refresh_from_db()
         self.assertEqual(self.image.name, "banc.png")
 
-    @unittest.expectedFailure
     def test_autre_extension_comprise_dans_le_nom(self):
         self.rename("banc.jpg")
 
         self.image.refresh_from_db()
         self.assertEqual(self.image.name, "banc.jpg.png")
 
-    @unittest.expectedFailure
     def test_changer_la_casse_seulement(self):
         self.rename("Capture-2026-11-25-180948")
 
         self.image.refresh_from_db()
         self.assertEqual(self.image.name, "Capture-2026-11-25-180948.png")
 
-    @unittest.expectedFailure
     def test_noms_refuses(self):
         Image.objects.create(name="banc.png", file="note_images/banc.png")
         refused = {
@@ -218,7 +206,6 @@ class RenameImageTests(TestCase):
                 note.refresh_from_db()
                 self.assertEqual(note.body, body)
 
-    @unittest.expectedFailure
     def test_nom_trop_long(self):
         response = self.rename("a" * 252)
 
@@ -227,7 +214,6 @@ class RenameImageTests(TestCase):
             [("error", "Le nom de l'image ne peut pas dépasser 255 caractères.")],
         )
 
-    @unittest.expectedFailure
     def test_tout_ou_rien(self):
         """Une note qui ne s'analyse plus annule tout : image et autres notes."""
         good = self.note("2026-11-25", "![](images/capture-2026-11-25-180948.png)")
@@ -246,13 +232,11 @@ class RenameImageTests(TestCase):
         self.assertEqual(good.body, "![](images/capture-2026-11-25-180948.png)")
         self.assertTrue(good.passages.filter(images=self.image).exists())
 
-    @unittest.expectedFailure
     def test_uniquement_en_post(self):
         url = reverse("note_taking:rename_image", args=[self.image.pk])
 
         self.assertEqual(self.client.get(url).status_code, 405)
 
-    @unittest.expectedFailure
     def test_formulaire_sur_la_page_de_l_image(self):
         response = self.client.get(
             reverse("note_taking:image_detail", args=[self.image.pk])
