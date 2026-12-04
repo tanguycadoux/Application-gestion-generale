@@ -131,7 +131,6 @@ class FormulaPreviewTests(StaticLiveServerTestCase):
         found = re.findall(r'<pre id="out">(.*?)</pre>', dom, re.S)
         cls.result = json.loads(html.unescape(found[-1])) if found else {}
 
-    @unittest.expectedFailure
     def test_formules_reperees_hors_code(self):
         self.assertEqual(
             self.result["formulas"],
@@ -143,7 +142,6 @@ class FormulaPreviewTests(StaticLiveServerTestCase):
             ],
         )
 
-    @unittest.expectedFailure
     def test_une_pastille_par_formule_en_bloc_rouge_si_invalide(self):
         self.assertEqual(
             [(b["line"], b["error"]) for b in self.result["badges"]],
@@ -153,7 +151,6 @@ class FormulaPreviewTests(StaticLiveServerTestCase):
             self.result["badges"][1]["label"], "Rendu de la formule (invalide)"
         )
 
-    @unittest.expectedFailure
     def test_info_bulle_au_focus_en_mode_bloc(self):
         """Rendue en MathML aussi (sortie de KaTeX), pour les lecteurs d'écran."""
         self.assertEqual(
@@ -164,29 +161,23 @@ class FormulaPreviewTests(StaticLiveServerTestCase):
             self.result["badges"][0]["describedby"], "editor-badge-tooltip"
         )
 
-    @unittest.expectedFailure
     def test_info_bulle_suit_la_frappe(self):
         self.assertEqual(self.result["typed"], "\nE = mc^3\n")
 
-    @unittest.expectedFailure
     def test_fermee_a_la_perte_du_focus(self):
         self.assertTrue(self.result["closed"])
 
-    @unittest.expectedFailure
     def test_formule_invalide_avec_le_message_de_katex(self):
         self.assertIn("KaTeX parse error", self.result["invalid"]["message"] or "")
 
-    @unittest.expectedFailure
     def test_unites_de_siunitx_rendues(self):
         self.assertEqual(self.result["siunitx"], r"{9{,}81\,\mathrm{m}}")
 
-    @unittest.expectedFailure
     def test_formule_dans_la_ligne_au_survol(self):
         self.assertEqual(self.result["hover"], "a+b")
 
 
 class FormulaPreviewPageTests(TestCase):
-    @unittest.expectedFailure
     def test_icone_de_la_pastille_dans_le_gabarit(self):
         note = Note.objects.create(date="2025-11-24", body="# P\n")
 

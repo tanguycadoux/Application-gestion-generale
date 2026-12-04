@@ -19,6 +19,7 @@ import { editorMenu } from "./editor_menu.js";
 import { closeBracketPairs, formattingKeymap } from "./formatting.js";
 import { hangingIndent } from "./hanging.js";
 import { listKeymap, pandocListMarks } from "./lists.js";
+import { formulaPreview } from "./formula_preview.js";
 import { followMerges } from "./merge.js";
 import { createOutline } from "./outline.js";
 import { suggestions } from "./suggestions.js";
@@ -208,6 +209,8 @@ function mountEditor(textarea) {
             pandocListMarks,
             // La suite d'une ligne longue revient sous son texte (#418).
             hangingIndent,
+            // Rendu d'une formule au survol : pastille d'une formule en bloc (#521).
+            formulaPreview(),
             EditorView.lineWrapping,
             // Entrée continue les listes (lists.js) avant de passer à la ligne.
             keymap.of(listKeymap),

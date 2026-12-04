@@ -37,6 +37,8 @@
     <p id="editor-help" hidden class="text-sm text-slate-600">Ctrl+Espace : suggestions (projets après <kbd>#</kbd>, niveaux après <kbd>##</kbd>, images après <kbd>![</kbd>, notes après <kbd>](</kbd>, commandes LaTeX après <kbd>\</kbd> dans une formule) · Tab : compléter, passer au champ suivant d'un modèle de formule, ou indenter une liste (Maj+Tab : revenir, désindenter) · Échap puis Tab : quitter l'éditeur · Clic droit ou Maj+F10 : copier, coller, insérer une image, un tableau, un bloc, formater les tableaux (Maj + clic droit : menu du navigateur) · Ctrl+B, Ctrl+I, Ctrl+U : gras, italique, souligné · <kbd>$</kbd> : mettre la sélection en formule · Ctrl+F : rechercher · Ctrl+S : enregistrer</p>
 </form>
 
+{# Icône de la pastille d'une formule en bloc (#521), clonée par badges.js. #}
+<template id="badge-icon-formula">{% icon "function" class="size-4" %}</template>
 {# Bouton du plan de la note (#314) : cloné par editor.js, absent sans JavaScript. #}
 <template id="outline-toggle">{% button "Plan" icon="toc" variant="ghost" type="button" %}</template>
 {# Fenêtre d'édition d'un tableau (#436) : clonée par table_dialog.js. Hors du formulaire de la note. « Annuler » n'ouvre sa confirmation que si le texte a changé. #}
