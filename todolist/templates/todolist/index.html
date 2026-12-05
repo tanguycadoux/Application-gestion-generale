@@ -4,14 +4,14 @@
 {# Accueil de l'app : le titre d'onglet est son titre de page, sans section (#191). #}
 {% block title %}Calendrier des tâches{% endblock title %}{% block title_suffix %}{% endblock title_suffix %}
 
+{% block page_title %}Calendrier des tâches{% endblock page_title %}
+
+{% block page_actions %}
+    {% url 'todolist:task_create' as url %}
+    {% button "Créer une tâche" icon="add" href=url %}
+{% endblock page_actions %}
+
 {% block content %}
-    <header class="mb-4 flex items-start">
-        <h1 class="flex-1">Calendrier des tâches</h1>
-
-        {% url 'todolist:task_create' as url %}
-        {% button "Créer une tâche" icon="add" href=url %}
-    </header>
-
     {% url 'todolist:index' as index_url %}
     {% include "core/components/month_calendar.html" with caption="Tâches de" day_template="todolist/calendar_day.html" %}
 {% endblock content %}

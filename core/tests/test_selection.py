@@ -44,7 +44,11 @@ class SelectionTemplatesTests(TestCase):
         html = self.client.get(reverse("core:index")).content.decode()
 
         self.assertRegex(html, r'<a href="#contenu" class="[^"]*\bselect-none\b')
-        self.assertRegex(html, r'<header class="[^"]*\bselect-none\b')
+        # Le bloc « application » du menu et les actions de la barre de page (#543, #544).
+        self.assertRegex(
+            html, r'<nav [^>]*>\s*(?:\{#.*?#\}\s*)?<div class="select-none\b'
+        )
+        self.assertRegex(html, r'(?s)data-page-bar>.*?<div class="select-none\b')
 
     def test_compteur_des_resultats_de_recherche(self):
         from note_taking.models import Note

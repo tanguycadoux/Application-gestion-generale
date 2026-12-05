@@ -368,7 +368,7 @@ class PathTreeTests(SearchTestCase):
         self.assertContains(
             response, f'name="subjects" value="{self.s_detail.pk}"', html=False
         )
-        # L'en-tête a son propre formulaire, celui de la capture rapide (#386).
+        # Le dialogue de la saisie rapide, avant <main>, a son propre formulaire (#386).
         self.assertNotIn("checked", response.content.decode().split("<main")[1])
 
     def test_niveau_choisi_est_coche_et_ses_parents_ouverts(self):

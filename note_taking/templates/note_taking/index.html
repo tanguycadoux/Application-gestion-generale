@@ -4,11 +4,11 @@
 {# Accueil de l'app : le titre d'onglet est son titre de page, sans section (#191). #}
 {% block title %}Calendrier des notes{% endblock title %}{% block title_suffix %}{% endblock title_suffix %}
 
-{% block content %}
-    <h1>Calendrier des notes</h1>
+{% block page_title %}Calendrier des notes{% endblock page_title %}
 
+{% block content %}
     {% url 'note_taking:new_note' as new_url %}
-    <div class="my-4 flex flex-wrap items-center gap-2">
+    <div class="mb-4 flex flex-wrap items-center gap-2">
         {% if today_note %}
             {% url 'note_taking:note_detail' today_note.date as url %}
             {% button "Ouvrir la note du jour" icon="today" href=url %}

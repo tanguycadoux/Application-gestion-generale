@@ -102,9 +102,14 @@ class ImageDeleteTests(TestCase):
         self.assertIsNone(finders.find("core/confirm.js"))
         self.assertNotIn("core/confirm.js", html)
 
-    def test_raison_juste_sous_le_bouton(self):
+    def test_raison_en_tete_du_contenu_reliee_au_bouton(self):
+        """Le bouton est dans la barre de page (#546) : la raison ouvre le contenu."""
         self.use()
 
         html = self.detail()
 
-        self.assertRegex(html, r"</button>\s*<p[^>]*>Suppression impossible")
+        self.assertRegex(html, r'<button [^>]*aria-describedby="image-usage"')
+        self.assertRegex(
+            html,
+            r'<article>\s*(?:\{#.*?#\}\s*)?<p id="image-usage"[^>]*>Suppression impossible',
+        )

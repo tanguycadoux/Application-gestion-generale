@@ -3,13 +3,13 @@
 
 {% block title %}{% if object %}Modifier la tâche « {{ object.title }} »{% else %}Nouvelle tâche{% endif %}{% endblock title %}
 
+{% block page_title %}{% if object %}Modifier la tâche « {{ object.title }} »{% else %}Nouvelle tâche{% endif %}{% endblock page_title %}
+
+{% block page_actions %}
+    {% button "Enregistrer la tâche" icon="save" variant="ghost" icon_only=True form="task-form" %}
+{% endblock page_actions %}
+
 {% block content %}
-    <header class="mb-4 flex items-start">
-        <h1 class="flex-1">{% if object %}Modifier la tâche « {{ object.title }} »{% else %}Nouvelle tâche{% endif %}</h1>
-
-        {% button "Enregistrer la tâche" icon="save" variant="ghost" icon_only=True form="task-form" %}
-    </header>
-
     <form id="task-form" method="post" class="grid grid-cols-[max-content_1fr] items-baseline gap-x-3 gap-y-3">
         {% csrf_token %}
         {{ form }}

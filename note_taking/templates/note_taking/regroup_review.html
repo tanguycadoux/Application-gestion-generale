@@ -3,13 +3,14 @@
 
 {% block title %}Regrouper les titres répétés · Note du {{ note.date|date_text:"moyen" }}{% endblock title %}
 
-{% block content %}
-    {% url 'note_taking:note_detail' note.date as note_url %}
-    <header class="mb-4 flex items-start gap-2">
-        <h1 class="flex-1">Regrouper les titres répétés de la note du {% date_time note.date "long" %}</h1>
-        {% button "Voir la note" icon="arrow_back" href=note_url variant="ghost" %}
-    </header>
+{% block page_title %}Regrouper les titres répétés de la note du {% date_time note.date "long" %}{% endblock page_title %}
 
+{% block page_actions %}
+    {% url 'note_taking:note_detail' note.date as note_url %}
+    {% button "Voir la note" icon="arrow_back" href=note_url variant="ghost" %}
+{% endblock page_actions %}
+
+{% block content %}
     <p class="mb-4 text-slate-600">Un titre écrit plusieurs fois sous le même parent peut n'y être écrit qu'une fois. Les occurrences suivantes rejoignent la première : leur texte se place après le sien, avant ses sous-titres ; leurs sous-titres de même nom fusionnent aussi, les autres s'ajoutent à la suite. Le chemin des passages et des tâches ne change pas. Décocher un titre le laisse tel qu'il est écrit.</p>
 
     <form method="post">

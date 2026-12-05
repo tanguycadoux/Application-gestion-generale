@@ -3,13 +3,15 @@
 
 {% block title %}Renommer « {{ section.name }} »{% endblock title %}
 
+{% block page_title %}{% filter nbsp_punct %}Renommer « {{ section.name }} »{% endfilter %}{% endblock page_title %}
+
+{% block page_actions %}
+    {% url 'core:project_paths' project.pk as back_url %}
+    {% button "Retour aux chemins" icon="arrow_back" href=back_url variant="ghost" %}
+{% endblock page_actions %}
+
 {% block content %}
     {% url 'core:project_paths' project.pk as back_url %}
-
-    <header class="mb-4 flex items-start gap-2">
-        <h1 class="flex-1">{% filter nbsp_punct %}Renommer « {{ section.name }} »{% endfilter %}</h1>
-        {% button "Retour aux chemins" icon="arrow_back" href=back_url variant="ghost" %}
-    </header>
 
     <p class="mb-4 text-slate-600">{% project_badge project link=True %} › {% for level in chain %}{{ level }}{% if not forloop.last %} › {% endif %}{% endfor %}</p>
 

@@ -233,17 +233,6 @@
             { passive: true, signal },
         );
         highlight();
-
-        // En-tête collant dont la hauteur change avec la largeur (recherche) : le plan et les
-        // ancres se placent dessous.
-        const bar = document.querySelector("[data-reading-bar]");
-        if (bar) {
-            const observer = new ResizeObserver(() => {
-                scroller.style.setProperty("--reading-top", `${bar.offsetHeight}px`);
-            });
-            observer.observe(bar);
-            signal.addEventListener("abort", () => observer.disconnect());
-        }
     }
 
     window.noteReadingStart = start;

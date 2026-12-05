@@ -175,8 +175,10 @@ class LongNameTests(TestCase):
         self.assertNotIn("Relire", body)
         self.assert_no_scroll(classes)
         # Le titre de la page passe à la ligne : sans cela, il élargit la page et
-        # repousse les boutons hors de l'écran.
+        # repousse les boutons hors de l'écran. C'est le contenu de la tâche : il
+        # n'est pas tronqué dans la barre de page (#546).
         self.assertRegex(html, r'<h1 class="[^"]*\[overflow-wrap:anywhere\]')
+        self.assertNotRegex(html, r'<h1 class="[^"]*\btruncate\b')
 
     def test_titre_long_absent_de_la_confirmation_de_rétablissement(self):
         Task.all_objects.create(

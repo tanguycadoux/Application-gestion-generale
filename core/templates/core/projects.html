@@ -3,14 +3,14 @@
 
 {% block title %}Liste des projets{% endblock title %}
 
+{% block page_title %}Projets{% endblock page_title %}
+
+{% block page_actions %}
+    {% url 'core:project_create' as url %}
+    {% button "Créer un projet" icon="add" href=url %}
+{% endblock page_actions %}
+
 {% block content %}
-    <header class="mb-4 flex items-start">
-        <h1 class="flex-1">Projets</h1>
-
-        {% url 'core:project_create' as url %}
-        {% button "Créer un projet" icon="add" href=url %}
-    </header>
-
     <ul class="divide-y divide-slate-200">
         {% for project in projects %}
             <li>

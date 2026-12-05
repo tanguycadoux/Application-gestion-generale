@@ -20,66 +20,84 @@
     {% block extra_head %}{% endblock extra_head %}
 </head>
 
-<body class="font-sans grid grid-cols-[auto_1fr] grid-rows-[auto_minmax(0,1fr)] h-screen relative">
+<body class="font-sans grid grid-cols-[auto_1fr] grid-rows-1 h-screen relative">
     {# Lien d'évitement (#191) : premier élément atteint au clavier, visible au focus. #}
     <a href="#contenu" class="select-none sr-only focus:not-sr-only focus:absolute focus:top-2 focus:left-2 focus:z-50 focus:rounded-lg focus:bg-white focus:p-2 focus:font-semibold focus:shadow-lg">Aller au contenu</a>
 
-    {# En-tête général (#355) : l'accueil à gauche, la recherche au centre, un emplacement à droite pour plus tard. Sur toute la largeur, au-dessus du menu et du contenu. Hauteur fixe (#370) : la même avec ou sans la barre (vidée sur la page de recherche), le nom sur une seule ligne. Il ne se sélectionne pas, le champ de recherche si (#497). #}
-    <header class="select-none col-span-2 grid h-13 grid-cols-[1fr_minmax(0,36rem)_1fr] items-center gap-4 max-sm:grid-cols-[auto_minmax(0,1fr)_auto] max-sm:gap-2 max-sm:px-2 border-b border-slate-300 bg-white px-4">
-        {% url 'core:index' as home_url %}
-        <div class="flex items-center gap-1">
-            {# Petit écran (#513) : ouvre le menu par-dessus le contenu. Sans JavaScript il ne ferait rien : nav.js le montre. #}
-            <button type="button" id="nav-open" hidden aria-controls="main-nav" aria-expanded="false" aria-label="Ouvrir le menu" title="Ouvrir le menu" class="flex shrink-0 rounded-lg p-1 hover:bg-slate-100 sm:hidden">{% icon "menu" %}</button>
-            <a href="{{ home_url }}" title="Accueil" class="w-fit rounded-md px-1 text-lg font-semibold tracking-tight whitespace-nowrap max-sm:text-base text-slate-900 focus-visible:outline-2 focus-visible:outline-offset-2">Gestion générale</a>
-        </div>
-
-        {# Barre de recherche (#202) : un formulaire GET vers la page déclarée par une app, donc sans JavaScript ; search.js ajoute Ctrl+K. La page de recherche, qui a sa propre zone, masque celle-ci. #}
-        {% block menu_search %}
-            {% if nav_search %}
-                <search class="mx-auto w-full max-w-xl">
-                    <form action="{{ nav_search.url }}" method="get" class="relative">
-                        <label for="nav-search" class="sr-only">{{ nav_search.label }}</label>
-                        <input type="search" id="nav-search" name="q" placeholder="Rechercher…" aria-keyshortcuts="Control+K Meta+K" class="w-full pr-16 max-sm:pr-2" data-search-input>
-                        <kbd class="pointer-events-none absolute max-sm:hidden top-1/2 right-2 -translate-y-1/2 rounded border border-slate-300 bg-slate-50 px-1.5 font-mono text-xs text-slate-500" aria-hidden="true" data-search-shortcut>Ctrl K</kbd>
-                    </form>
-                </search>
-            {% endif %}
-        {% endblock menu_search %}
-
-        {# À droite : ce que les apps y déclarent (`header_templates`, #386). #}
-        <div id="header-end" class="col-start-3 flex items-center justify-end gap-2">
-            {% block header_end %}{% for template in header_templates %}{% include template %}{% endfor %}{% endblock header_end %}
-        </div>
-    </header>
-
-    {# Menu commun (#232) : les sections viennent des AppConfig (core.context_processors), replié en icônes par nav.js. Sous 640 px, avec le script (data-drawer), il sort du flux et s'ouvre par-dessus le contenu (data-open, #513). #}
-    <nav id="main-nav" aria-label="Menu principal" class="group/nav flex flex-col gap-4 overflow-x-hidden overflow-y-auto bg-slate-200 p-4 w-60 data-collapsed:w-18 max-sm:data-drawer:fixed max-sm:data-drawer:top-13 max-sm:data-drawer:bottom-0 max-sm:data-drawer:left-0 max-sm:data-drawer:z-40 max-sm:data-drawer:max-w-[85vw] max-sm:data-drawer:shadow-xl max-sm:data-drawer:not-data-open:hidden">
-        {% for section in nav_sections %}
-            <div>
-                <p id="nav-section-{{ forloop.counter }}" class="mb-1 px-2 text-sm font-semibold text-slate-600 group-data-collapsed/nav:hidden">{{ section.label }}</p>
-                <hr class="hidden border-slate-400 group-data-collapsed/nav:block">
-                <ul aria-labelledby="nav-section-{{ forloop.counter }}">
-                    {% for item in section.items %}
-                        <li>{% nav_link item.url_name item.label item.icon %}</li>
-                    {% endfor %}
-                </ul>
+    {# Menu commun (#232) sur toute la hauteur : en tête, ce qui concerne l'application (nom, recherche, saisie rapide, #543) ; puis les sections, qui viennent des AppConfig (core.context_processors). Replié en icônes par nav.js. Sous 640 px, avec le script (data-drawer), il sort du flux et s'ouvre par-dessus le contenu (data-open, #513). #}
+    <nav id="main-nav" aria-label="Menu principal" class="group/nav flex flex-col overflow-hidden bg-slate-200 w-60 data-collapsed:w-18 max-sm:data-drawer:fixed max-sm:data-drawer:top-0 max-sm:data-drawer:bottom-0 max-sm:data-drawer:left-0 max-sm:data-drawer:z-40 max-sm:data-drawer:max-w-[85vw] max-sm:data-drawer:shadow-xl max-sm:data-drawer:not-data-open:hidden">
+        {# Bloc « application » (#543), toujours visible : seules les sections défilent, et leur barre de défilement ne le rétrécit pas. Il ne se sélectionne pas, le champ de recherche si (#497). #}
+        <div class="select-none flex shrink-0 flex-col gap-2.5 p-4 pb-0">
+            {% url 'core:index' as home_url %}
+            <div class="flex h-10 items-center justify-between gap-2 pl-2 group-data-collapsed/nav:pl-0">
+                {# Le nom, comme un logo : sans fond ni état actif (#355). Menu replié, il laisse la place au bouton de dépliage. #}
+                <a href="{{ home_url }}" title="Accueil" class="min-w-0 truncate rounded-md text-[17px] font-semibold whitespace-nowrap text-slate-900 focus-visible:outline-2 focus-visible:outline-offset-2 group-data-collapsed/nav:hidden">Gestion générale</a>
+                {# Sans JavaScript le bouton ne ferait rien : nav.js le montre. #}
+                <button type="button" id="nav-toggle" hidden aria-controls="main-nav" aria-expanded="true" aria-label="Replier le menu" title="Replier le menu" class="flex size-10 shrink-0 items-center justify-center rounded-xl hover:bg-white max-sm:hidden">
+                    <span class="group-data-collapsed/nav:hidden">{% icon "left_panel_close" %}</span>
+                    <span class="hidden group-data-collapsed/nav:inline">{% icon "left_panel_open" %}</span>
+                </button>
             </div>
-        {% endfor %}
 
-        {# Sans JavaScript le bouton ne ferait rien : nav.js le montre. #}
-        <button type="button" id="nav-toggle" hidden aria-controls="main-nav" aria-expanded="true" aria-label="Replier le menu" title="Replier le menu" class="mt-auto flex items-center gap-2 rounded-2xl py-2 pr-3 pl-2 hover:bg-white max-sm:hidden">
-            <span class="group-data-collapsed/nav:hidden">{% icon "left_panel_close" %}</span>
-            <span class="hidden group-data-collapsed/nav:inline">{% icon "left_panel_open" %}</span>
-            <span class="font-medium whitespace-nowrap group-data-collapsed/nav:hidden">Replier</span>
-        </button>
+            {# Barre de recherche (#202) : un formulaire GET vers la page déclarée par une app, donc sans JavaScript ; search.js ajoute Ctrl+K. Sur la page de recherche, elle reste et montre la requête en cours (#542). Menu replié : une loupe, lien vers la page de recherche. #}
+            {% block menu_search %}
+                {% if nav_search %}
+                    <search class="group-data-collapsed/nav:hidden">
+                        <form action="{{ nav_search.url }}" method="get" class="relative">
+                            <label for="nav-search" class="sr-only">{{ nav_search.label }}</label>
+                            <span class="pointer-events-none absolute top-1/2 left-2.5 flex -translate-y-1/2 text-slate-500 [&>svg]:size-[18px]" aria-hidden="true">{% icon "search" %}</span>
+                            <input type="search" id="nav-search" name="q" placeholder="Rechercher…" aria-keyshortcuts="Control+K Meta+K" class="h-9 w-full rounded-lg border-slate-300 bg-white pr-16 pl-9"{% if request.path == nav_search.url and request.GET.q %} value="{{ request.GET.q }}"{% endif %} data-search-input>
+                            <kbd class="pointer-events-none absolute top-1/2 right-2 -translate-y-1/2 rounded border border-slate-300 bg-slate-50 px-1.5 font-mono text-xs text-slate-500" aria-hidden="true" data-search-shortcut>Ctrl K</kbd>
+                        </form>
+                    </search>
+                    <a href="{{ nav_search.url }}" title="{{ nav_search.label }}" aria-label="{{ nav_search.label }}" class="hidden items-center rounded-2xl p-2 hover:bg-white group-data-collapsed/nav:flex">{% icon "search" %}</a>
+                {% endif %}
+            {% endblock menu_search %}
+
+            {# Ce que les apps y déclarent (`header_templates`, #386) : la saisie rapide. Leur partie hors du menu (un dialogue) va après lui : le menu fermé d'un petit écran ne l'afficherait pas. #}
+            {% for template in header_templates %}{% include template with part="menu" %}{% endfor %}
+        </div>
+
+        <div class="flex min-h-0 flex-1 flex-col gap-4 overflow-x-hidden overflow-y-auto p-4">
+            {% for section in nav_sections %}
+                <div>
+                    <p id="nav-section-{{ forloop.counter }}" class="mb-1 px-2 text-sm font-semibold text-slate-600 group-data-collapsed/nav:hidden">{{ section.label }}</p>
+                    <hr class="hidden border-slate-400 group-data-collapsed/nav:block">
+                    <ul aria-labelledby="nav-section-{{ forloop.counter }}">
+                        {% for item in section.items %}
+                            <li>{% nav_link item.url_name item.label item.icon %}</li>
+                        {% endfor %}
+                    </ul>
+                </div>
+            {% endfor %}
+        </div>
     </nav>
     {# Sans defer : l'état du menu est posé avant le premier affichage, la page ne saute pas. #}
     <script src="{% static 'core/nav.js' %}"></script>
     <script src="{% static 'core/search.js' %}" defer></script>
+    {% for template in header_templates %}{% include template with part="page" %}{% endfor %}
 
-    {# relative : un élément absolu (texte pour lecteurs d'écran) défile avec le contenu ; sinon il allonge la page entière (#432). #}
-    <main id="contenu" class="relative col-start-2 p-4 h-full box-border overflow-auto{% block main_class %}{% endblock main_class %}">
-        {% block content %}{% endblock content %}
+    {# relative : un élément absolu (texte pour lecteurs d'écran) défile avec le contenu ; sinon il allonge la page entière (#432). Colonne : la barre de page, puis le contenu, qui prend la hauteur restante (éditeur d'une note). --page-bar : hauteur de la barre, mesurée par nav.js ; ce qui colle sous elle s'en sert. #}
+    <main id="contenu" class="relative col-start-2 flex h-full box-border flex-col overflow-auto [--page-bar:3.75rem]{% block main_class %}{% endblock main_class %}">
+        {# Barre de page (#544) : la seule barre horizontale. Le titre et son contexte à gauche, les actions de la page à droite ; elles passent sous le titre quand la place manque. Collante : seul le contenu défile dessous. Elle ne se sélectionne pas, le titre si (#497). #}
+        <header class="sticky top-0 z-10 flex min-h-15 shrink-0 flex-wrap items-center gap-x-4 gap-y-2 border-b border-slate-300 bg-white px-4 py-2 print:static print:border-0 print:px-0" data-page-bar>
+            <div class="flex min-w-0 flex-[1_1_20rem] items-center gap-2">
+                {# Petit écran (#513) : ouvre le menu par-dessus le contenu. Sans JavaScript il ne ferait rien : nav.js le montre. #}
+                <button type="button" id="nav-open" hidden aria-controls="main-nav" aria-expanded="false" aria-label="Ouvrir le menu" title="Ouvrir le menu" class="select-none flex size-10 shrink-0 items-center justify-center rounded-xl hover:bg-slate-200 sm:hidden print:hidden">{% icon "menu" %}</button>
+                <div class="flex min-w-0 flex-wrap items-baseline gap-x-4 gap-y-1">
+                    <h1 class="min-w-0 max-w-full text-[22px] font-semibold {% block page_title_class %}truncate{% endblock page_title_class %}">{% block page_title %}{% endblock page_title %}</h1>
+                    {% block page_context %}{% endblock page_context %}
+                </div>
+            </div>
+            <div class="select-none flex flex-wrap items-center justify-end gap-0.5 print:hidden">
+                {% block page_actions %}{% endblock page_actions %}
+                {# Petit écran (#542) : la recherche sans passer par le menu. Sans JavaScript, un lien vers la page de recherche ; search.js ouvre le menu, le curseur dans le champ. #}
+                {% if nav_search %}<a href="{{ nav_search.url }}" title="{{ nav_search.label }}" aria-label="{{ nav_search.label }}" class="flex size-10 items-center justify-center rounded-xl hover:bg-slate-200 sm:hidden" data-search-open>{% icon "search" %}</a>{% endif %}
+            </div>
+        </header>
+        <div class="flex-1 p-4{% block content_class %}{% endblock content_class %}">
+            {% block content %}{% endblock content %}
+        </div>
     </main>
 
     {# Toasts (#293) : rendus ici par le serveur, visibles sans JavaScript ; toasts.js ajoute la fermeture et la disparition des succès. #}

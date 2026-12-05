@@ -3,14 +3,14 @@
 
 {% block title %}Renommer le projet « {{ project.name }} »{% endblock title %}
 
-{% block content %}
+{% block page_title %}{% filter nbsp_punct %}Renommer le projet « {{ project.name }} »{% endfilter %}{% endblock page_title %}
+
+{% block page_actions %}
     {% url 'core:project_edit' project.pk as back_url %}
+    {% button "Retour au projet" icon="arrow_back" href=back_url variant="ghost" %}
+{% endblock page_actions %}
 
-    <header class="mb-4 flex items-start gap-2">
-        <h1 class="flex-1">{% filter nbsp_punct %}Renommer le projet « {{ project.name }} »{% endfilter %}</h1>
-        {% button "Retour au projet" icon="arrow_back" href=back_url variant="ghost" %}
-    </header>
-
+{% block content %}
     <p class="mb-4 text-slate-600">Le nom d'un projet est écrit dans les notes, en titre <code>#</code>. Le renommer réécrit ces titres, après un bilan ; ses passages, ses niveaux et ses tâches le suivent.</p>
 
     <form method="get" action="{% url 'core:project_rename' project.pk %}" class="mb-4 flex flex-wrap items-center gap-2">

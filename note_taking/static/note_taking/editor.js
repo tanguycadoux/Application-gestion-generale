@@ -248,10 +248,12 @@ function mountEditor(textarea) {
     frame.append(view.dom);
 
     // L'éditeur et, à côté, le plan de la note (#314) ; le bouton qui l'affiche est
-    // cloné du gabarit dans l'en-tête du formulaire.
+    // cloné du gabarit dans la barre de page (#545), à défaut en tête du formulaire.
     const workspace = document.createElement("div");
     workspace.className = "flex min-h-48 min-w-0 flex-1 gap-3";
-    const toolbar = textarea.form.querySelector("[data-editor-toolbar]");
+    const toolbar =
+        document.querySelector("[data-outline-slot]") ??
+        textarea.form.querySelector("[data-editor-toolbar]");
     const toggleTemplate = document.getElementById("outline-toggle");
     if (toolbar && toggleTemplate) {
         outline = createOutline(view, { toggleTemplate, toolbar });

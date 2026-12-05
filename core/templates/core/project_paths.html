@@ -3,17 +3,17 @@
 
 {% block title %}Chemins de « {{ project.name }} »{% endblock title %}
 
+{% block page_title %}Chemins de {{ project.name }}{% endblock page_title %}
+
+{% block page_actions %}
+    {% url 'core:project_detail' project.pk as url %}
+    {% button "Fiche du projet" icon="folder" href=url variant="ghost" %}
+
+    {% url 'core:projects' as url %}
+    {% button "Retour aux projets" icon="arrow_back" href=url variant="ghost" %}
+{% endblock page_actions %}
+
 {% block content %}
-    <header class="mb-4 flex items-start gap-2">
-        <h1 class="flex-1">Chemins de {{ project.name }}</h1>
-
-        {% url 'core:project_detail' project.pk as url %}
-        {% button "Fiche du projet" icon="folder" href=url variant="ghost" %}
-
-        {% url 'core:projects' as url %}
-        {% button "Retour aux projets" icon="arrow_back" href=url variant="ghost" %}
-    </header>
-
     <p class="mb-4 text-slate-600">Les niveaux viennent des titres des notes (<code>##</code> à <code>######</code>) et des chemins saisis pour les tâches. Chacun compte ce qui l'utilise, descendants compris : un clic sur un compteur le montre. Renommer un niveau réécrit ses titres dans les notes, après un bilan ; le renommer comme un niveau frère les réunit. Seul un niveau inutilisé se supprime. Les niveaux frères aux noms proches (accents, ponctuation, pluriel) sont signalés.</p>
 
     {% if rows %}

@@ -3,11 +3,11 @@
 
 {% block title %}Liste des images{% endblock title %}
 
-{% block content %}
-    <h1>Liste des images importées</h1>
+{% block page_title %}Liste des images importées{% endblock page_title %}
 
+{% block content %}
     {# Importer des images sous leur nom d'origine (#321) ; le dépôt sur la page envoie ce formulaire (images_capture.js). #}
-    <section aria-label="Import" class="my-4 flex flex-col gap-2">
+    <section aria-label="Import" class="mb-4 flex flex-col gap-2">
         <form id="images-import" method="post" action="{% url 'note_taking:import_images' %}" enctype="multipart/form-data" class="flex flex-wrap items-end gap-2">
             {% csrf_token %}
             <p class="flex items-baseline gap-2">

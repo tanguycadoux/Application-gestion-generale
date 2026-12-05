@@ -3,17 +3,19 @@
 
 {% block title %}Nouvelle note{% endblock title %}
 
+{# Colonne de la hauteur restante sous la barre de page : le formulaire prend la place (#89). #}
+{% block content_class %} flex min-h-0 flex-col{% endblock content_class %}
+
+{% block page_title %}Nouvelle note{% endblock page_title %}
+
+{% block page_actions %}
+    {# « Enregistrer » reste dans l'éditeur (en arrière-plan avec note_form.js) ; « Terminer » mène à la note, ou au bilan des tâches (#389). #}
+    {% button "Enregistrer la note" icon="save" variant="ghost" icon_only=True form="note-form" name="stay" value="1" %}
+    {% button "Terminer l'édition" icon="check_circle" variant="ghost" icon_only=True form="note-form" %}
+    {# Bouton « Plan », posé par editor.js. #}
+    <div data-outline-slot></div>
+{% endblock page_actions %}
+
 {% block content %}
-    {# Colonne de la hauteur de la page : le formulaire prend la place restante (#89). #}
-    <div class="flex h-full flex-col">
-        <header class="mb-4 flex items-start">
-            <h1 class="flex-1">Nouvelle note</h1>
-
-            {# « Enregistrer » reste dans l'éditeur (en arrière-plan avec note_form.js) ; « Terminer » mène à la note, ou au bilan des tâches (#389). #}
-            {% button "Enregistrer la note" icon="save" variant="ghost" icon_only=True form="note-form" name="stay" value="1" %}
-            {% button "Terminer l'édition" icon="check_circle" variant="ghost" icon_only=True form="note-form" %}
-        </header>
-
-        {% include "note_taking/note/form.html" with form_action=request.path %}
-    </div>
+    {% include "note_taking/note/form.html" with form_action=request.path %}
 {% endblock content %}

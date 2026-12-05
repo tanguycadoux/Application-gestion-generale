@@ -3,10 +3,10 @@
 
 {% block title %}Liste des notes{% endblock title %}
 
-{% block content %}
-    <h1>Liste des notes</h1>
+{% block page_title %}Liste des notes{% endblock page_title %}
 
-    <section aria-label="Import et export" class="my-4 flex flex-wrap items-end gap-2">
+{% block content %}
+    <section aria-label="Import et export" class="mb-4 flex flex-wrap items-end gap-2">
         <form class="flex flex-wrap items-end gap-2" method="post" action="{% url 'note_taking:import_files' %}" enctype="multipart/form-data">
             {% csrf_token %}
             <p class="flex items-baseline gap-2">

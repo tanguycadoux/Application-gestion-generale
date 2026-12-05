@@ -3,13 +3,14 @@
 
 {% block title %}Projet renommé · Note du {{ note.date|date_text:"moyen" }}{% endblock title %}
 
-{% block content %}
-    {% url 'note_taking:note_detail' note.date as note_url %}
-    <header class="mb-4 flex items-start gap-2">
-        <h1 class="flex-1">Projet renommé dans la note du {% date_time note.date "long" %}</h1>
-        {% button "Voir la note" icon="arrow_back" href=note_url variant="ghost" %}
-    </header>
+{% block page_title %}Projet renommé dans la note du {% date_time note.date "long" %}{% endblock page_title %}
 
+{% block page_actions %}
+    {% url 'note_taking:note_detail' note.date as note_url %}
+    {% button "Voir la note" icon="arrow_back" href=note_url variant="ghost" %}
+{% endblock page_actions %}
+
+{% block content %}
     <p class="mb-4 text-slate-600">Un titre <code>#</code> de cette note a changé de nom. Le nom d'un projet est écrit dans chaque note qui en parle : choisir si le changement vaut pour toutes les notes, pour celle-ci seulement, ou pas du tout. Les tâches de la note ont suivi leur titre.</p>
 
     <form method="post">

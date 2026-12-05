@@ -3,10 +3,10 @@
 
 {% block title %}Compte rendu d'import d'images{% endblock title %}
 
+{% block page_title %}Compte rendu de l'import d'images{% endblock page_title %}
+
 {% block content %}
     <article class="flex flex-col gap-4">
-        <h1>Compte rendu de l'import d'images</h1>
-
         <section aria-label="Images" class="flex flex-col gap-2">
             {% include "note_taking/import_report_images.html" with open_imported=True %}
         </section>

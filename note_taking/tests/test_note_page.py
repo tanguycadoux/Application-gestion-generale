@@ -65,15 +65,25 @@ class NotePageTests(TestCase):
                 reverse(f"note_taking:{name}", args=[self.note.date]), self.html
             )
 
-    def test_en_tete_collant_et_plan_dessous(self):
-        """Les actions restent visibles, et une ancre s'arrête sous l'en-tête (#421)."""
+    def test_actions_dans_la_barre_de_page_et_plan_dessous(self):
+        """Les actions restent visibles dans la barre de page, et une ancre s'arrête
+        sous elle (#421, #545)."""
         main = self.html[self.html.index('<main id="contenu"') :]
 
-        self.assertIn("scroll-pt-18", main[: main.index(">")])
+        tag = main[: main.index(">")]
+        self.assertIn("[--reading-top:calc(var(--page-bar)+1rem)]", tag)
+        self.assertIn("scroll-pt-(--reading-top)", tag)
         header = main[main.index("<header") : main.index("</header>")]
-        self.assertIn("sticky", header[: header.index(">")])
+        self.assertIn("data-page-bar", header[: header.index(">")])
         self.assertIn(reverse("note_taking:edit_note", args=[self.note.date]), header)
-        self.assertIn("truncate", header[header.index("<h1") : header.index("</h1>")])
+        self.assertIn("data-outline-slot", header)
+        self.assertLess(header.index("data-outline-slot"), header.index("Exporter"))
+
+    def test_plus_d_en_tete_collant_propre_a_la_note(self):
+        content = self.html[self.html.index('class="flex-1 p-4') :]
+
+        self.assertNotIn("<header", content[: content.index("data-note-reading")])
+        self.assertNotIn("-mx-4", self.html)
 
     def test_feuille_et_scripts_de_meme_largeur(self):
         """Le gabarit et `note_sheet.js` (échelle) ont la même largeur de feuille (#421) ;
