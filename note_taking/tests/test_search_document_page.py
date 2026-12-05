@@ -111,7 +111,7 @@ class DocumentPageTests(TestCase):
 
         for mark in ("data-note-reading", "data-note-frame", "data-note-content"):
             self.assertIn(mark, html)
-        bar = html[html.index("data-reading-bar") :]
+        bar = html[html.index("data-page-bar") :]
         bar = bar[: bar.index("</header>")]
         for label in (
             "<h1",

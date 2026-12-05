@@ -92,7 +92,10 @@ class ImportImagesViewTests(TestCase):
             SimpleUploadedFile("notes.txt", b"x"),
         )
 
-        self.assertContains(response, "<h1>Compte rendu de l'import d'images</h1>")
+        self.assertRegex(
+            response.content.decode(),
+            r"<h1 [^>]*>Compte rendu de l'import d'images</h1>",
+        )
         self.assertContains(response, "Images importées (1)")
         self.assertContains(response, "Images gardées, déjà en base sous ce nom (1)")
         self.assertContains(response, "Images en erreur (1)")

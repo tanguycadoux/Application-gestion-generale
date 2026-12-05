@@ -108,7 +108,7 @@ class TreePageTests(TreeTestCase):
 
         response = self.client.get(self.url())
 
-        self.assertContains(response, '<h1 class="flex-1">Chemins de P</h1>', html=True)
+        self.assertRegex(response.content.decode(), r"<h1 [^>]*>Chemins de P</h1>")
         self.assertContains(response, "Réunion")
         self.assertContains(response, "2 passages")
         self.assertContains(response, "Suite")
