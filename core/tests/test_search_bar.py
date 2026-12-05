@@ -1,4 +1,4 @@
-"""Barre de recherche de l'en-tête général, Ctrl+K (#202, #355)."""
+"""Barre de recherche en tête du menu, Ctrl+K (#202, #355, #543)."""
 
 import re
 from pathlib import Path
@@ -16,11 +16,6 @@ class SearchBarTests(TestCase):
     def page(self, url="/") -> str:
         return self.client.get(url).content.decode()
 
-    def header(self, url="/") -> str:
-        match = re.search(r"<header .*?</header>", self.page(url), re.S)
-        assert match is not None
-        return match.group()
-
     def nav(self, url="/") -> str:
         match = re.search(r"<nav .*?</nav>", self.page(url), re.S)
         assert match is not None
@@ -33,14 +28,14 @@ class SearchBarTests(TestCase):
         self.assertEqual(page.url_name, "note_taking:notes_search")
 
     def test_formulaire_get_vers_la_page_de_recherche(self):
-        header = self.header()
+        header = self.nav()
 
         form = re.search(r"<search.*?<form ([^>]*)>", header, re.S).group(1)
         self.assertIn('method="get"', form)
         self.assertIn(f'action="{self.url}"', form)
 
     def test_champ_nomme_q_avec_son_libelle(self):
-        header = self.header()
+        header = self.nav()
 
         field = re.search(r'<input type="search"[^>]*>', header).group()
         self.assertIn('name="q"', field)
@@ -49,40 +44,58 @@ class SearchBarTests(TestCase):
 
     def test_indice_du_raccourci_en_police_mono(self):
         hint = re.search(
-            r"<kbd [^>]*data-search-shortcut[^>]*>Ctrl K</kbd>", self.header()
+            r"<kbd [^>]*data-search-shortcut[^>]*>Ctrl K</kbd>", self.nav()
         )
 
         self.assertIsNotNone(hint)
         self.assertIn("font-mono", hint.group())
         self.assertNotIn("font-sans", hint.group())
 
-    def test_la_barre_est_dans_l_en_tete_pas_dans_le_menu(self):
-        self.assertIn("<search", self.header())
-        self.assertNotIn("<search", self.nav())
-        self.assertNotIn('type="search"', self.nav())
-
-    def test_barre_centree_et_de_largeur_bornee(self):
-        header = self.header()
-
-        search = re.search(r"<search[^>]*>", header).group()
-        self.assertRegex(search, r"max-w-\S+")
-        self.assertIn("mx-auto", search)
-
-    def test_barre_toujours_visible_menu_replie(self):
-        """Plus d'icône de recherche dans le menu : la barre est dans l'en-tête."""
+    def test_la_barre_est_en_tete_du_menu(self):
         html = self.page()
 
-        self.assertNotIn("data-search-link", html)
-        self.assertNotIn('group-data-collapsed/nav:hidden" data-search', html)
-        search = re.search(r"<search[^>]*>", html).group()
-        self.assertNotIn("group-data-collapsed", search)
+        self.assertIn("<search", self.nav())
+        main = html[html.index("<main") :]
+        self.assertNotIn("<search", main)
+        self.assertLess(
+            self.nav().index("<search"), self.nav().index('id="nav-section-1"')
+        )
 
-    def test_pas_de_barre_sur_la_page_de_recherche(self):
+    def test_barre_en_pleine_largeur_du_menu(self):
+        field = re.search(r'<input type="search"[^>]*>', self.nav()).group()
+
+        for name in ("h-9", "w-full", "rounded-lg", "bg-white"):
+            self.assertIn(name, field.split('class="')[1].split('"')[0].split())
+
+    def test_menu_replie_une_loupe_vers_la_page_de_recherche(self):
+        """#542 : la barre est masquée, une loupe mène à la page de recherche."""
+        nav = self.nav()
+
+        search = re.search(r"<search[^>]*>", nav).group()
+        self.assertIn("group-data-collapsed/nav:hidden", search)
+        link = re.search(rf'<a href="{self.url}"[^>]*>', nav[nav.index("</search>") :])
+        assert link is not None
+        self.assertIn("group-data-collapsed/nav:flex", link.group())
+        self.assertIn("hidden", link.group().split('class="')[1].split('"')[0].split())
+
+    def test_la_barre_reste_sur_la_page_de_recherche_avec_la_requete(self):
+        """#542 : sur la page de recherche, le champ du menu montre la requête."""
+        nav = self.nav(self.url + "?q=banc")
+
+        field = re.search(r'<input type="search"[^>]*>', nav).group()
+        self.assertIn('value="banc"', field)
+        self.assertIn("data-search-input", field)
+
+    def test_requete_absente_ailleurs(self):
+        field = re.search(r'<input type="search"[^>]*>', self.nav("/?q=banc")).group()
+
+        self.assertNotIn("value=", field)
+
+    def test_champ_de_la_page_de_recherche_marque_pour_ctrl_k(self):
         html = self.page(self.url)
 
-        header = re.search(r"<header .*?</header>", html, re.S).group()
-        self.assertNotIn("data-search-input", header)
-        self.assertNotIn("data-search-shortcut", html)
+        main = html[html.index("<main") :]
+        self.assertRegex(main, r'<input type="search"[^>]*data-search-page')
 
     def test_la_page_de_recherche_est_dans_le_menu(self):
         """Pour aller vite filtrer par chemins : la barre de l'en-tête ne suffit pas (#360)."""
@@ -100,7 +113,7 @@ class SearchBarTests(TestCase):
 
     def test_la_barre_marche_sans_javascript(self):
         """Le champ est un vrai formulaire GET : rien ne dépend du script."""
-        header = self.header()
+        header = self.nav()
 
         self.assertNotRegex(header, r"<search[^>]*\shidden[\s>]")
         self.assertNotRegex(header, r"<form [^>]*data-hx-")
@@ -111,9 +124,21 @@ class SearchScriptTests(SimpleTestCase):
         encoding="utf-8"
     )
 
-    def test_ctrl_k_cherche_la_barre_puis_le_champ_de_la_page(self):
+    def test_ctrl_k_cherche_le_champ_de_la_page_puis_celui_du_menu(self):
+        self.assertIn("[data-search-page]", self.script)
         self.assertIn("[data-search-input]", self.script)
-        self.assertIn('input[type="search"][name="q"]', self.script)
+        self.assertLess(
+            self.script.index('visible("[data-search-page]")'),
+            self.script.index(
+                "menuInput()", self.script.index('visible("[data-search-page]")')
+            ),
+        )
+
+    def test_ctrl_k_deplie_ou_ouvre_le_menu(self):
+        """#542 : menu replié, il le déplie ; petit écran, il l'ouvre."""
+        self.assertIn('getElementById("nav-toggle")', self.script)
+        self.assertIn('getElementById("nav-open")', self.script)
+        self.assertIn("[data-search-open]", self.script)
 
     def test_plus_de_lien_de_repli(self):
         self.assertNotIn("data-search-link", self.script)

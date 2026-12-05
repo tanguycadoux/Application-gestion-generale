@@ -71,7 +71,7 @@ class NavigationTests(TestCase):
 
 class NarrowScreenTests(TestCase):
     """Sous 640 px (`sm`), le menu laisse toute la largeur au contenu : un bouton
-    de l'en-tête l'ouvre par-dessus (#513). Le comportement (Échap, clic hors du
+    de la barre de page l'ouvre par-dessus (#513, #544). Le comportement (Échap, clic hors du
     menu, focus) se vérifie dans le navigateur."""
 
     def setUp(self):
@@ -82,9 +82,13 @@ class NarrowScreenTests(TestCase):
         assert match, pattern
         return match.group()
 
-    def test_bouton_d_ouverture_dans_l_en_tete(self):
-        header = re.search(r"<header .*?</header>", self.html, re.S).group()
+    def test_bouton_d_ouverture_dans_la_barre_de_page_avant_le_titre(self):
+        main = self.html[self.html.index("<main") :]
+        header = re.search(
+            r"<header [^>]*data-page-bar.*?</header>", main, re.S
+        ).group()
         button = re.search(r'<button type="button" id="nav-open"[^>]*>', header)
+        self.assertLess(header.index('id="nav-open"'), header.index("<h1"))
 
         self.assertIsNotNone(button)
         button = button.group()

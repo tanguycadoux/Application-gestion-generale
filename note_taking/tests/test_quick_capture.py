@@ -373,8 +373,9 @@ class HeaderTests(CaptureTestCase):
         for name in self.PAGES:
             with self.subTest(page=name):
                 html = self.client.get(reverse(name)).content.decode()
-                end = html[html.index('id="header-end"') :].split("</header>")[0]
-                link = re.search(r"<a [^>]*data-quick-capture[^>]*>", end)
+                nav = html[html.index('id="main-nav"') :].split("</nav>")[0]
+                end = html[html.index("</nav>") :]
+                link = re.search(r"<a [^>]*data-quick-capture[^>]*>", nav)
                 assert link is not None
                 self.assertIn(f'href="{self.url}"', link[0])
                 self.assertIn(
