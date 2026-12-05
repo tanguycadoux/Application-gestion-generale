@@ -6,8 +6,8 @@ from .app_registry import header_templates, nav_sections, search_page
 
 
 def navigation(request):
-    """Les sections du menu commun, la barre de recherche et la droite de l'en-tête,
-    déclarées par les apps (#232, #202, #386)."""
+    """Les sections du menu commun, sa barre de recherche et ses gabarits en tête,
+    déclarés par les apps (#232, #202, #386)."""
     page = search_page()
     return {
         "nav_sections": nav_sections(),

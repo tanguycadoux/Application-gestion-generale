@@ -19,8 +19,14 @@ class NoteSearchForm(forms.Form):
         required=False,
         label="Texte",
         # Toute la largeur de la colonne : une requête courante n'est pas tronquée (#370).
+        # `data-search-page` : Ctrl+K vient ici plutôt que dans le champ du menu (#542).
         widget=forms.TextInput(
-            attrs={"type": "search", "placeholder": "Rechercher…", "class": "w-full"}
+            attrs={
+                "type": "search",
+                "placeholder": "Rechercher…",
+                "class": "w-full",
+                "data-search-page": "",
+            }
         ),
     )
     projects = forms.ModelMultipleChoiceField(

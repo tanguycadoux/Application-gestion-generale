@@ -3,7 +3,8 @@
 - `nav_section` : sa section du menu commun (#232) ;
 - `search_page` : sa page de recherche (un `NavItem`), vers laquelle mène la barre de
   recherche du menu commun (#202) ;
-- `header_templates` : ses gabarits à droite de l'en-tête de toutes les pages (#386) ;
+- `header_templates` : ses gabarits en tête du menu de toutes les pages (#386, #543),
+  inclus deux fois : `part="menu"` dans le menu, `part="page"` après lui ;
 - `dashboard_blocks` : ses blocs de l'accueil général (#233) ;
 - `project_blocks` : ses blocs de la fiche d'un projet (#205) ;
 - `week_blocks` : ses blocs du bilan d'une semaine (#208) ;
@@ -230,7 +231,7 @@ def search_page() -> NavItem | None:
 
 
 def header_templates() -> list[str]:
-    """Les gabarits que les apps placent à droite de l'en-tête (#355, #386)."""
+    """Les gabarits que les apps placent en tête du menu (#386, #543)."""
     return [
         template
         for config in apps.get_app_configs()

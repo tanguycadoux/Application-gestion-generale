@@ -1,4 +1,4 @@
-// Capture rapide (#386) : Ctrl+Maj+K (⌘⇧K sur un Mac) ou le bouton de l'en-tête ouvre
+// Capture rapide (#386) : Ctrl+Maj+K (⌘⇧K sur un Mac) ou l'entrée du menu ouvre
 // un dialogue qui ajoute une ligne à la note du jour, sans quitter la page. Le texte
 // non envoyé reste dans le dialogue fermé.
 (() => {
@@ -15,7 +15,7 @@
     const titles = document.getElementById(newTitle.getAttribute("list"));
     const submit = form.querySelector('button[type="submit"]');
     const mac = /Mac|iPhone|iPad/.test(navigator.platform);
-    if (mac) link.title = "Capture rapide (⌘⇧K)";
+    if (mac) link.title = "Saisie rapide (⌘⇧K)";
     let sending = false;
 
     const target = () => form.querySelector('input[name="target"]:checked');
