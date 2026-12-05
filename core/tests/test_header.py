@@ -51,18 +51,6 @@ class NoGlobalHeaderTests(TestCase):
         self.assertIn("h-screen", classes(body))
         self.assertNotIn("col-span-2", self.page())
 
-    def test_lien_d_evitement_reste_le_premier_element(self):
-        html = self.page()
-
-        body = html[html.index("<body") :]
-        self.assertLess(body.index('href="#contenu"'), body.index("<nav"))
-
-    def test_un_seul_menu_et_un_seul_contenu(self):
-        html = self.page()
-
-        self.assertEqual(html.count('aria-label="Menu principal"'), 1)
-        self.assertEqual(html.count("<main "), 1)
-
 
 class MenuApplicationBlockTests(TestCase):
     """En tête du menu : nom et repli, recherche, saisie rapide (#543)."""

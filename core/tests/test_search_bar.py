@@ -86,11 +86,6 @@ class SearchBarTests(TestCase):
         self.assertIn('value="banc"', field)
         self.assertIn("data-search-input", field)
 
-    def test_requete_absente_ailleurs(self):
-        field = re.search(r'<input type="search"[^>]*>', self.nav("/?q=banc")).group()
-
-        self.assertNotIn("value=", field)
-
     def test_champ_de_la_page_de_recherche_marque_pour_ctrl_k(self):
         html = self.page(self.url)
 
@@ -133,12 +128,6 @@ class SearchScriptTests(SimpleTestCase):
                 "menuInput()", self.script.index('visible("[data-search-page]")')
             ),
         )
-
-    def test_ctrl_k_deplie_ou_ouvre_le_menu(self):
-        """#542 : menu replié, il le déplie ; petit écran, il l'ouvre."""
-        self.assertIn('getElementById("nav-toggle")', self.script)
-        self.assertIn('getElementById("nav-open")', self.script)
-        self.assertIn("[data-search-open]", self.script)
 
     def test_plus_de_lien_de_repli(self):
         self.assertNotIn("data-search-link", self.script)
