@@ -3,18 +3,19 @@
 
 {% block title %}Image {{ image.name }}{% endblock title %}
 
+{% block page_title %}{{ image.name }}{% endblock page_title %}
+
+{% block page_actions %}
+    {% url 'note_taking:delete_image' image.pk as url %}
+    {% confirm_button "Supprimer l'image" id="delete-image" icon="delete" message="Supprimer définitivement l'image ?" action=url disabled=notes.exists describedby="image-usage" %}
+{% endblock page_actions %}
+
 {% block content %}
     <article>
-        <header class="mb-4 flex flex-wrap items-start gap-2">
-            <h1 class="flex-1">{{ image.name }}</h1>
-            <div class="flex flex-col items-end">
-                {% url 'note_taking:delete_image' image.pk as url %}
-                {% confirm_button "Supprimer l'image" id="delete-image" icon="delete" message="Supprimer définitivement l'image ?" action=url disabled=notes.exists describedby="image-usage" %}
-                {% if notes %}
-                    <p id="image-usage" class="max-w-64 text-right text-sm text-slate-600">Suppression impossible : l'image est utilisée par {{ notes|length }} note{{ notes|length|pluralize }}.</p>
-                {% endif %}
-            </div>
-        </header>
+        {% if notes %}
+            {# La raison de la suppression impossible, reliée au bouton de la barre de page. #}
+            <p id="image-usage" class="mb-4 text-sm text-slate-600">Suppression impossible : l'image est utilisée par {{ notes|length }} note{{ notes|length|pluralize }}.</p>
+        {% endif %}
 
         <figure class="mb-4">
             {% if image.file %}

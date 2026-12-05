@@ -9,14 +9,14 @@
     <script src="{% static 'todolist/task.js' %}"></script>
 {% endblock extra_head %}
 
+{% block page_title %}Liste des tâches{% endblock page_title %}
+
+{% block page_actions %}
+    {% url 'todolist:task_create' as url %}
+    {% button "Créer une tâche" icon="add" href=url %}
+{% endblock page_actions %}
+
 {% block content %}
-    <header class="mb-4 flex items-start">
-        <h1 class="flex-1">Liste des tâches</h1>
-
-        {% url 'todolist:task_create' as url %}
-        {% button "Créer une tâche" icon="add" href=url %}
-    </header>
-
     {% filter_summary %}
 
     <h2 id="tasks-title" class="mb-2">{{ state_label }} <span class="text-base font-normal text-slate-600">({{ count }})</span></h2>

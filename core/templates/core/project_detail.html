@@ -3,25 +3,24 @@
 
 {% block title %}Projet « {{ project.name }} »{% endblock title %}
 
+{% block page_title %}{% project_badge project %}{% endblock page_title %}
+
+{% block page_actions %}
+    {% url 'core:projects' as url %}
+    {% button "Retour aux projets" icon="arrow_back" href=url variant="ghost" %}
+
+    {% url 'core:project_paths' project.pk as url %}
+    {% button "Chemins du projet" icon="account_tree" href=url variant="ghost" icon_only=True %}
+
+    {% url 'core:project_edit' project.pk as url %}
+    {% button "Modifier le projet" icon="edit" href=url variant="ghost" icon_only=True %}
+{% endblock page_actions %}
+
 {% block content %}
-    <header class="mb-4 flex items-start gap-2">
-        <div class="min-w-0 flex-1">
-            <h1>{% project_badge project %}</h1>
-            {% if project.description %}<p class="text-slate-600">{{ project.description }}</p>{% endif %}
-        </div>
-
-        {% url 'core:projects' as url %}
-        {% button "Retour aux projets" icon="arrow_back" href=url variant="ghost" %}
-
-        {% url 'core:project_paths' project.pk as url %}
-        {% button "Chemins du projet" icon="account_tree" href=url variant="ghost" icon_only=True %}
-
-        {% url 'core:project_edit' project.pk as url %}
-        {% button "Modifier le projet" icon="edit" href=url variant="ghost" icon_only=True %}
-    </header>
+    {% if project.description %}<p class="mb-4 text-slate-600">{{ project.description }}</p>{% endif %}
 
     <div class="grid gap-6 lg:grid-cols-[14rem_minmax(0,1fr)]">
-        <aside aria-label="Sommaire et chemins du projet" class="space-y-4 self-start lg:sticky lg:top-0 lg:max-h-[calc(100dvh-6rem)] lg:overflow-auto">
+        <aside aria-label="Sommaire et chemins du projet" class="space-y-4 self-start lg:sticky lg:top-[calc(var(--page-bar)+1rem)] lg:max-h-[calc(100dvh-2.75rem-var(--page-bar))] lg:overflow-auto">
             <nav aria-label="Sommaire de la fiche">
                 <h2 class="mb-1 text-base">Sommaire</h2>
                 <ul class="space-y-0.5 text-sm">

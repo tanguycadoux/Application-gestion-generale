@@ -3,9 +3,9 @@
 
 {% block title %}Tâches à revoir de la note du {{ note.date|date_text:"moyen" }}{% endblock title %}
 
-{% block content %}
-    <h1 class="mb-4">Tâches à revoir de la note du {% date_time note.date "long" %}</h1>
+{% block page_title %}Tâches à revoir de la note du {% date_time note.date "long" %}{% endblock page_title %}
 
+{% block content %}
     <form method="post" class="flex flex-col gap-6">
         {% csrf_token %}
         {{ new_formset.management_form }}

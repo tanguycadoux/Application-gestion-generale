@@ -3,13 +3,13 @@
 
 {% block title %}{% if object %}Modifier le projet « {{ object.name }} »{% else %}Nouveau projet{% endif %}{% endblock title %}
 
+{% block page_title %}{% filter nbsp_punct %}{% if object %}Modifier le projet « {{ object.name }} »{% else %}Nouveau projet{% endif %}{% endfilter %}{% endblock page_title %}
+
+{% block page_actions %}
+    {% button "Enregistrer le projet" icon="save" variant="ghost" icon_only=True form="project-form" %}
+{% endblock page_actions %}
+
 {% block content %}
-    <header class="mb-4 flex items-start">
-        <h1 class="flex-1">{% filter nbsp_punct %}{% if object %}Modifier le projet « {{ object.name }} »{% else %}Nouveau projet{% endif %}{% endfilter %}</h1>
-
-        {% button "Enregistrer le projet" icon="save" variant="ghost" icon_only=True form="project-form" %}
-    </header>
-
     {% if object %}
         {# Le nom se change par le renommage (#170) : il réécrit les titres des notes. #}
         <p class="mb-4 flex flex-wrap items-center gap-2">

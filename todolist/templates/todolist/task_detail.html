@@ -9,22 +9,25 @@
     <script src="{% static 'todolist/task.js' %}"></script>
 {% endblock extra_head %}
 
+{# Le titre est le contenu de la tâche : il passe à la ligne au lieu d'être tronqué, sans élargir la page. #}
+{% block page_title_class %}[overflow-wrap:anywhere]{% endblock page_title_class %}
+
+{% block page_title %}{{ object.title }}{% endblock page_title %}
+
+{% block page_actions %}
+    {% url 'todolist:task_edit' object.pk as url %}
+    {% button "Modifier la tâche" icon="edit" href=url variant="ghost" icon_only=True %}
+
+    {% url 'todolist:task_delete' object.pk as url %}
+    {% if dismisses %}
+        {% confirm_button "Écarter la tâche" id="delete-confirm" icon="playlist_remove" icon_only=True message=delete_confirm action=url confirm_label="Écarter" confirm_icon="playlist_remove" %}
+    {% else %}
+        {% confirm_button "Supprimer la tâche" id="delete-confirm" icon="delete" icon_only=True message=delete_confirm action=url %}
+    {% endif %}
+{% endblock page_actions %}
+
 {% block content %}
     <article>
-        <header class="mb-4 flex items-start">
-            <h1 class="min-w-0 flex-1 [overflow-wrap:anywhere]">{{ object.title }}</h1>
-
-            {% url 'todolist:task_edit' object.pk as url %}
-            {% button "Modifier la tâche" icon="edit" href=url variant="ghost" icon_only=True %}
-
-            {% url 'todolist:task_delete' object.pk as url %}
-            {% if dismisses %}
-                {% confirm_button "Écarter la tâche" id="delete-confirm" icon="playlist_remove" icon_only=True message=delete_confirm action=url confirm_label="Écarter" confirm_icon="playlist_remove" %}
-            {% else %}
-                {% confirm_button "Supprimer la tâche" id="delete-confirm" icon="delete" icon_only=True message=delete_confirm action=url %}
-            {% endif %}
-        </header>
-
         {% with incoherences=object.incoherences %}
             {% if incoherences %}
                 <aside aria-labelledby="incoherences-title" class="mb-4 rounded-xl border border-amber-300 bg-amber-50 p-3">
