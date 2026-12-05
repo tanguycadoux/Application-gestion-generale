@@ -489,6 +489,7 @@ Milestones terminés :
 | M30 · Affichage : petits écrans et images | menu ouvert par-dessus le contenu sous 640 px ; semaine du calendrier agrandie avec sa case la plus haute, « + N autres » entier dans Firefox ; image d'une note agrandie au clic, zoomable, parcourue d'image en image et téléchargée sous le nom de sa légende |
 | M31 · Éditeur : formules et tableaux | grandeurs et unités de siunitx (`\qty`, `\unit`, `\num`) dans les formules, nombres à la française ; modèles LaTeX à champs (clic droit et suggestions après `\`, avec leur rendu) ; pastille d'une formule en bloc qui montre son rendu, rouge si elle est invalide, et rendu au survol d'une formule dans la ligne ; pastille d'un tableau qui ouvre sa fenêtre d'édition |
 | M32 · Gestion des images | import d'images depuis leur page, par un bouton ou un dépôt, sous leur nom d'origine ; renommage d'une image, qui réécrit ses références dans les notes ; suppression d'un coup des images inutilisées, les récentes gardées ; liste des images avec légendes (date d'import, notes qui l'utilisent), tri et recherche par nom, mise à jour pendant la saisie |
+| M33 · En-tête unique | une seule barre horizontale : le nom de l'application, la recherche et la saisie rapide en tête du menu, sur toute la hauteur ; une barre collante par page, titre et contexte à gauche, actions à droite ; menu replié en loupe et éclair, loupe dans la barre sur petit écran, Ctrl K qui déplie ou ouvre le menu |
 
 Évolutions planifiées, dans l'ordre :
 
