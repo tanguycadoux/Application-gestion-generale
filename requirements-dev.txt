@@ -1,9 +1,9 @@
 # Dépendances de développement : outillage (lint, typage, gabarits, couverture)
 -r requirements.txt
 
-coverage==7.17.5
+coverage==7.18.0
 django-stubs==6.1.2
-djlint==1.54.2
+djlint==1.54.5
 mypy==2.4.1
 ruff==0.17.6
-types-Markdown==3.11.3.20261122
+types-Markdown==3.11.4.20261128
